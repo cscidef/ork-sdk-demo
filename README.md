@@ -92,11 +92,23 @@ server binary for that platform — drop it into `server/linux-x64/` or `server/
 [`server/linux-x64/README.md`](server/linux-x64/README.md) and
 [`server/windows-x64/README.md`](server/windows-x64/README.md).
 
-The Windows C/C++ payload **is** checked in and verified on real hardware
-(`ctest` 3/3 plus all five demos on Windows 11 + MSVC 19.44). It is a **dev package**
-(`plaintext_bootstrap_compiled=true`, `bootstrap_tls=disabled`) because the C ABI Host
-surface has no TLS fields yet and the formal Windows package ships plaintext off — in
-that combination `ork_host_create` fails closed by design. Details and the exact hashes:
+The Windows C/C++ payload is the **0.2.3 formal package**
+(`ork-static-sdk-0.2.3-windows-x64`, `plaintext_bootstrap_compiled=false`,
+`bootstrap_tls=enabled`, ABI 2). Its `ork_static.lib` is **not tracked here**: 110 MB
+exceeds GitHub's 100 MB per-file limit, so it would block every clone. Only
+`manifest.json` + `SHA256SUMS.txt` + `README.md` are committed, which is enough to read
+the capabilities and source commit offline. Fetch the archive from `harmonia_ork` first:
+
+```bash
+ORK_REPO=/path/to/harmonia_ork bash scripts/fetch_windows_payload.sh
+```
+
+The script copies `dist/windows/lib/ork_static.lib` + `manifest.json` and verifies the
+archive against `manifest.json`'s `archives.merged.sha256`. ADR-0002 added the v2 Host
+TLS fields, so the formal package can start a TLS server once a certificate/key pair is
+supplied, and the demo picks the bootstrap mode from `manifest.json` automatically. The
+0.2.0 dev payload's Windows 11 + MSVC 19.44 run (`ctest` 3/3, five demos) is historical —
+the refreshed formal payload has **not** been re-run on Windows yet. Details and hashes:
 [`cpp/lib/windows-x64/README.md`](cpp/lib/windows-x64/README.md).
 
 `cpp/cmake/FindOrk.cmake` probes the **merged delivery archive** first
@@ -186,8 +198,9 @@ ork-sdk-demo/
 ├── cpp/                       C client suite — 5 demos, 3 CTest binaries
 │   ├── include/ork/sdk/c/       the only public headers: ork_abi.h / ork_client_abi.h / ork_export.h
 │   ├── lib/macos-arm64/         delivery payload: libork_static.a + manifest.json + SHA256SUMS.txt + README.md
-│   ├── lib/windows-x64/         delivery payload: ork_static.lib + manifest.json + SHA256SUMS.txt + README.md
-│   │                            (dev package: plaintext bootstrap ON, TLS channel disabled)
+│   ├── lib/windows-x64/         delivery payload: manifest.json + SHA256SUMS.txt + README.md
+│   │                            (0.2.3 formal package; ork_static.lib 不入库，用
+│   │                             scripts/fetch_windows_payload.sh 从 harmonia_ork 取)
 │   ├── thirdparty/include/      vendored header-only deps (asio, fmt, spdlog, ikcp, …)
 │   ├── cmake/FindOrk.cmake      assembles the payload into the Ork::Core imported target
 │   ├── demos/01,02,05,06,07/    each with main.c + CMakeLists.txt + README.md
@@ -332,11 +345,13 @@ Also worth reading before you integrate:
   or single-threaded client must call every frame.
 - **Callbacks fire on Ork's internal strand thread.** Keep them non-blocking and never call
   `stop()` / `destroy()` from inside one (deadlock). `disconnect()` is safe.
-- **C ABI Host is pinned to `PlaintextDevelopment` bootstrap**, which force-collapses the bind
-  address to loopback. Production use requires the C++ `SessionFramework` with
-  `TlsServerAuthenticated` + TLS 1.3 certificates; the C ABI has no TLS config fields yet,
-  which is why `cpp/lib/<triplet>/` holds a **dev** payload
-  (`plaintext_bootstrap_compiled=true`) for the local demos.
+- **C ABI Host bootstrap is v2 and defaults to TLS.** `OrkHostConfig` (96 B) carries
+  `bootstrap_security_mode` / `tls_cert_file` / `tls_key_file`; leaving the mode at 0 means
+  TLS 1.3, and a missing certificate/key fails closed. The demo picks the mode from the
+  payload's `manifest.json` (or `ORK_BOOTSTRAP=tls|plaintext`), with Host and Client using
+  the same source. `cpp/lib/<triplet>/` now holds the **0.2.3 formal payloads**
+  (TLS ON, plaintext OFF); plaintext loopback demos require a separately built dev-only
+  package (`--allow-plaintext-bootstrap` / `-AllowPlaintextBootstrap`).
 - Full caveats and the log-routing table:
   [`cpp/README.md`](cpp/README.md) → *Known Limitations*.
 

@@ -141,7 +141,12 @@ if(NOT ORK_MERGED_ARCHIVE)
             "Looked for:\n  ${_ork_merged_candidates}\n"
             "Only the single merged archive (libork_static.a / ork_static.lib)\n"
             "is supported; the old split layout (libork_core.a + libork_platform.a)\n"
-            "has been removed from the SDK.")
+            "has been removed from the SDK.\n"
+            "If this directory only contains manifest.json, the archive may not be\n"
+            "tracked in this repo (large binary): see\n"
+            "  ${ORK_LIBRARY_DIR}/README.md\n"
+            "and fetch it from the harmonia_ork delivery output (dist/<platform>/),\n"
+            "or run scripts/fetch_windows_payload.sh from the repo root on Windows.")
     endif()
     return()
 endif()

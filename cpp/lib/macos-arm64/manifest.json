@@ -3,37 +3,37 @@
     "function_count": 22,
     "header_declarations": 22,
     "missing_in_archive": 0,
-    "version": 1
+    "version": 2
   },
   "archives": {
     "inputs": [
       {
-        "bytes": 2492672,
+        "bytes": 2491816,
         "members": 20,
         "name": "ork_static",
         "role": "ork_archive",
-        "sha256": "4296fe1fa5dce74cefb8c6c702b05a123d920a90740b7840a89e1432e8046898"
+        "sha256": "eb16d8ace6041e3343da2aa085bd4fb1dc6f07d3246faa4604cc2c1db781e3d1"
       },
       {
-        "bytes": 401872,
+        "bytes": 363864,
         "members": 2,
         "name": "ork_platform",
         "role": "ork_archive",
-        "sha256": "9ccee4c191281f11917261b8eef8ff6e9c632e8d0d9d72224384fa37296191ce"
+        "sha256": "e31e4dfb996e1f1e3eec543a04e712ff0d4eeed5a37475559cd45c54865ecd22"
       },
       {
         "bytes": 180496,
         "members": 2,
         "name": "fmt",
         "role": "dependency_archive",
-        "sha256": "d9e3eac8dc494937bda7710d8b5fa9e00ebae9e909031553366265285421488e"
+        "sha256": "9538f03740c02bc02c5f27438a248227626e5ad9bdf6854ef176f08b63a68b35"
       },
       {
         "bytes": 15072,
         "members": 1,
         "name": "kcp",
         "role": "dependency_archive",
-        "sha256": "aba0ecf4049d28983e19d5685804b577d9ad7fbb6a653ffbfb6df41649dbabb5"
+        "sha256": "7ca304f2fa8b7a369c0a39e5542a5b9941d4bd486696ed52b098b5b15dc08b2c"
       },
       {
         "bytes": 511880,
@@ -58,14 +58,14 @@
       }
     ],
     "merged": {
-      "bytes": 13641072,
+      "bytes": 9583728,
       "duplicate_member_names": 0,
       "duplicate_strong_symbols": 0,
-      "index_member": "__.SYMDEF",
-      "members": 1282,
+      "index_member": "__.SYMDEF SORTED",
+      "members": 1,
       "name": "libork_static.a",
-      "sha256": "695aad1d2113affd15270393e5db85f860953e829d5470d025ab58ddd74a6d04",
-      "weak_comdat_duplicate_symbols": 650
+      "sha256": "6fb4d2dc62445d61dfb7ab90b0c55d81f8a2459a1a3c7b8193bb4edcbf1319ca",
+      "weak_comdat_duplicate_symbols": 649
     }
   },
   "build": {
@@ -76,10 +76,10 @@
     "configuration": "Release",
     "generator": "Unix Makefiles",
     "parallelism": 4,
-    "plaintext_bootstrap_option": "ON"
+    "plaintext_bootstrap_option": "OFF"
   },
   "linker": {
-    "flags": "libtool -static -D -no_warning_for_no_symbols"
+    "flags": "libtool -static -D -no_warning_for_no_symbols; ld -r -arch arm64 -platform_version macos 26.0 26.0 -all_load -exported_symbols_list <ork_* whitelist>; libtool -static -D"
   },
   "package": {
     "archive": "lib/libork_static.a",
@@ -90,30 +90,30 @@
     ],
     "layout": "dist/macos",
     "name": "ork-static-sdk",
-    "sdk_id": "ork-static-sdk-0.2.0-darwin-arm64",
-    "version": "0.2.0"
+    "sdk_id": "ork-static-sdk-0.2.3-darwin-arm64",
+    "version": "0.2.3"
   },
   "payload": {
     "files": [
       {
-        "bytes": 4541,
+        "bytes": 5251,
         "path": "README.md",
-        "sha256": "de85fdb4249f73aea83b8dedad3958f739dfc48a071fe1678c93442139aec9da"
+        "sha256": "99235b325646fd2be88c1b0e204a5e6ea522f4d4186b13ea351efe681cb4aa08"
       },
       {
-        "bytes": 14106,
+        "bytes": 14102,
         "path": "THIRD-PARTY-NOTICES.md",
-        "sha256": "9b45b32a10a681d142d93ffc2529694fa9d92cbaebe03d2a2462b875a19e7960"
+        "sha256": "60d4c228ecb1d1ce45e8d615bbe835b8d3b536ede734c7330158af1cb89a39e3"
       },
       {
-        "bytes": 17029,
+        "bytes": 22335,
         "path": "include/ork/sdk/c/ork_abi.h",
-        "sha256": "180daafccc839f8ff8164f427095b28f074190ab018a00e3177b8a18c8cc0844"
+        "sha256": "986de803fdad44aed146225bb911cc2a0385b58d90989d268821065bfd89ec4e"
       },
       {
-        "bytes": 17904,
+        "bytes": 18321,
         "path": "include/ork/sdk/c/ork_client_abi.h",
-        "sha256": "030a20c80c77687de8fb9e0a193e176a943a60b483e8588a7ff00fee85889072"
+        "sha256": "c77a9497f67035041b4dd9b9799b350225e2890b6dc066366894e4936cb76068"
       },
       {
         "bytes": 2215,
@@ -121,9 +121,9 @@
         "sha256": "70ee39745f0338a6d8c45a9f1cdc34769eb03e2418a21c8b9266ff7c37501424"
       },
       {
-        "bytes": 13641072,
+        "bytes": 9583728,
         "path": "lib/libork_static.a",
-        "sha256": "695aad1d2113affd15270393e5db85f860953e829d5470d025ab58ddd74a6d04"
+        "sha256": "6fb4d2dc62445d61dfb7ab90b0c55d81f8a2459a1a3c7b8193bb4edcbf1319ca"
       }
     ],
     "self_excluded": "manifest.json, SHA256SUMS.txt"
@@ -132,26 +132,37 @@
     "arch": "arm64",
     "deployment_target": "26.0",
     "min_macos": "26.0",
-    "min_macos_observed": "26.0:1282",
+    "min_macos_observed": "26.0:1",
     "os": "darwin"
   },
   "schema": "ork.static-sdk.manifest/1",
   "security": {
     "bootstrap_tls": "enabled",
     "claim": "只声明构建与链接层面的事实；未做 TLS 配置审计、未声明 Production 就绪",
-    "plaintext_bootstrap_compiled": true,
+    "plaintext_bootstrap_compiled": false,
     "tls_library": "OpenSSL",
     "tls_version": "3.6.3"
   },
   "source": {
-    "commit_time": "2026-11-17T18:48:37+08:00",
-    "generated_at": "2026-11-17T10:48:37Z",
-    "git_branch": "feat/desktop-static-sdk-packaging",
+    "commit_time": "2026-11-24T18:30:19+08:00",
+    "generated_at": "2026-11-24T10:30:19Z",
+    "git_branch": "feat/ork-0.2.3-tls-everywhere",
     "git_dirty": false,
     "git_dirty_entries": 0,
-    "git_sha": "2760f81298f444a7a2f6b02d73bc7d8b87d0f153",
-    "git_sha_short": "2760f812",
+    "git_sha": "89bf90e54754f772938e4055c17feddb5f496d4a",
+    "git_sha_short": "89bf90e5",
     "stash_entries_untouched": 1
+  },
+  "symbol_localization": {
+    "common_symbols_defined": 3,
+    "enabled": true,
+    "exported_prefix": "_ork_",
+    "exported_symbol_count": 22,
+    "input_members": 1282,
+    "localized_symbol_count": 15410,
+    "method": "ld -r -all_load -exported_symbols_list (+ common 符号真实定义)",
+    "output_members": 1,
+    "rationale": "第三方符号（OpenSSL/libsodium/kcp/fmt 等）不外泄，可与宿主自带 BoringSSL/OpenSSL（如 gRPC）同链；下游按整对象链接"
   },
   "system": {
     "link_libs": "-lc++",
@@ -163,17 +174,20 @@
   },
   "verification": {
     "abi_parity": "pass",
-    "blackbox_abi_version": "1",
+    "blackbox_abi_version": "2",
     "blackbox_bad_struct_size_rejected": "yes",
-    "blackbox_caps_plaintext": "on",
+    "blackbox_caps_plaintext": "off",
     "blackbox_caps_tls": "on",
-    "blackbox_client_plaintext": "created",
+    "blackbox_client_plaintext": "rejected",
     "blackbox_client_tls": "created",
     "blackbox_client_tls_explicit": "created",
     "blackbox_consumer": "pass",
-    "blackbox_host_state": "created",
-    "blackbox_host_state_expected": "created",
-    "blackbox_summary": "abi_version=1 caps_tls=on caps_plaintext=on host=created client_tls=created client_tls_explicit=created client_plaintext=created bad_struct_size_rejected=yes result=PASS",
+    "blackbox_host_pad_nonzero": "fail_closed",
+    "blackbox_host_state": "fail_closed",
+    "blackbox_host_state_expected": "fail_closed",
+    "blackbox_host_tls_nocert": "fail_closed",
+    "blackbox_host_v1": "fail_closed",
+    "blackbox_summary": "abi_version=2 caps_tls=on caps_plaintext=off host=fail_closed host_v1=fail_closed host_tls_nocert=fail_closed host_pad_nonzero=fail_closed client_tls=created client_tls_explicit=created client_plaintext=rejected bad_struct_size_rejected=yes result=PASS",
     "contract_check": "pass",
     "dist_readback": "pass",
     "force_load": "pass",

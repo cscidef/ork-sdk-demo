@@ -17,6 +17,8 @@
  *   - 25B 探针帧         ork_demo_build_frame, ork_demo_is_echo_magic, ork_demo_hexdump
  *   - 枚举名             ork_demo_send_result_name, ork_demo_disconnect_reason_name,
  *                        ork_demo_client_state_name, ork_demo_channel_name, ork_demo_link_name
+ *   - Bootstrap 安全     ork_demo_bootstrap_mode, ork_demo_bootstrap_name,
+ *                        ork_demo_tls_path（ADR-0002 / ABI v2）
  *   - 配置填充 (F8)      ork_demo_fill_host_config, ork_demo_fill_client_config
  *   - 加密失败合计 (F9)  ork_demo_crypto_fail_total
  *   - 临时端口           ork_demo_pick_free_port, ork_demo_pick_closed_tcp_port
@@ -244,6 +246,77 @@ static inline const char* ork_demo_link_name(OrkLinkType t)
 }
 
 /* ==========================================================================
+ * Bootstrap 安全模式选择（ADR-0002 / ABI v2）—— Host 与 Client 唯一权威定义处
+ *
+ * v2 起 **没有隐式明文**：`bootstrap_security_mode` 留 0 就是「默认 TLS」，
+ * Host 缺证书即 `ork_host_create` fail closed。旧代码「不设这个字段也能跑」
+ * 的行为已被破坏性移除，所以本仓所有 Host/Client 配置都必须显式选模式。
+ *
+ * 选择规则（按优先级）：
+ *   1. 环境变量 ORK_BOOTSTRAP=tls|plaintext —— 显式覆盖，便于对照实验；
+ *   2. 载荷编入了明文（FindOrk.cmake 从 manifest 推出
+ *      ORK_ALLOW_PLAINTEXT_BOOTSTRAP=1）→ PlaintextDev（bind 强制 loopback）；
+ *   3. 否则 → TLS（正式包的唯一可用路径，需要证书）。
+ *
+ * TLS 模式的证书来源（仅测试用，绝不入库）：
+ *   ORK_TLS_CERT / ORK_TLS_KEY   Host：PEM 证书链 / 私钥（私钥须 owner-only）
+ *   ORK_TLS_CA                   Client：受信 CA PEM
+ *   ORK_TLS_SERVER_NAME          Client：SNI + SAN 校验名（默认 localhost）
+ * 未设时回落到 harmonia_ork 的 `scripts/gen_test_certs.sh` 默认输出目录
+ * （`$ORK_REPO/build/tls-test-certs/`，ORK_REPO 可用环境变量指定）。
+ * 找不到证书就让它 fail closed 并打印 SDK 原始错误 —— 不静默退回明文。
+ * ========================================================================== */
+
+#ifndef ORK_ALLOW_PLAINTEXT_BOOTSTRAP
+#  define ORK_ALLOW_PLAINTEXT_BOOTSTRAP 0
+#endif
+
+/** @brief 本次运行选用的 bootstrap 模式（Host / Client 必须一致） */
+static inline int ork_demo_bootstrap_mode(void)
+{
+    const char* v = getenv("ORK_BOOTSTRAP");
+    if (v != NULL)
+    {
+        if (strcmp(v, "tls") == 0)       return (int)OrkBootstrapSecurity_Tls;
+        if (strcmp(v, "plaintext") == 0) return (int)OrkBootstrapSecurity_PlaintextDev;
+        fprintf(stderr, "[demo] 忽略无法识别的 ORK_BOOTSTRAP=\"%s\"（只接受 tls|plaintext）\n", v);
+    }
+#if ORK_ALLOW_PLAINTEXT_BOOTSTRAP
+    return (int)OrkBootstrapSecurity_PlaintextDev;
+#else
+    return (int)OrkBootstrapSecurity_Tls;
+#endif
+}
+
+/** @brief 模式的可读名（横幅 / 日志用；与 SDK 枚举名对齐） */
+static inline const char* ork_demo_bootstrap_name(int mode)
+{
+    switch (mode)
+    {
+    case OrkBootstrapSecurity_PlaintextDev: return "PlaintextDevelopment (loopback only, dev build)";
+    case OrkBootstrapSecurity_Tls:          return "TlsServerAuthenticated (TLS 1.3)";
+    case OrkBootstrapSecurity_Default:      return "Default (= TLS)";
+    default:                                return "?";
+    }
+}
+
+/** @brief 取环境变量，未设则回落到 <repo>/build/tls-test-certs/<file> */
+static inline const char* ork_demo_tls_path(const char* env, const char* file)
+{
+    static char buf[4][1024];      /* 借用指针语义：create 期间有效即可 */
+    static unsigned slot = 0;
+    const char* v = getenv(env);
+    if (v != NULL && *v != '\0') return v;
+
+    const char* repo = getenv("ORK_REPO");
+    if (repo == NULL || *repo == '\0')
+        repo = "../harmonia_ork";  /* 两仓并列检出时的相对回落 */
+    char* out = buf[slot++ & 3u];
+    snprintf(out, sizeof(buf[0]), "%s/build/tls-test-certs/%s", repo, file);
+    return out;
+}
+
+/* ==========================================================================
  * 配置填充（F8）
  *
  * INVARIANTS（唯一权威定义处，全仓不再重复解释）：
@@ -254,17 +327,17 @@ static inline const char* ork_demo_link_name(OrkLinkType t)
  *   - kcp_stream_mode 必须为 0：OrkFrame 分帧与 stream 模式不兼容。
  *   - max_packet_size ∈ [50, 1414]：1200 是与 server/config/network.yaml
  *     对齐的 demo 默认值。
- *   - bootstrap_security_mode 恒 PlaintextDevelopment：明文 bootstrap 只在
- *     -DORK_ALLOW_PLAINTEXT_BOOTSTRAP=ON 的构建里编入，且 bind 被强制收敛
- *     到 loopback。生产请改用 TLS。
+ *   - bootstrap_security_mode 必须显式设（v2 无隐式明文），Host 与 Client
+ *     取同一个 ork_demo_bootstrap_mode()，否则两端通道对不上。
+ *   - reserved_v1_pad 必须为 0：v2 显式保留字段，非零即被 create 拒绝。
  * ========================================================================== */
 
-/** @brief 填充 OrkHostConfig（C ABI 服务端） */
+/** @brief 填充 OrkHostConfig（C ABI 服务端，v2 = 96B） */
 static inline void ork_demo_fill_host_config(OrkHostConfig* c, uint16_t port,
                                              int enable_encryption)
 {
     memset(c, 0, sizeof(*c));
-    c->struct_size              = (uint32_t)sizeof(OrkHostConfig);
+    c->struct_size              = (uint32_t)sizeof(OrkHostConfig);   /* v2 = 96 */
     c->tcp_port                 = port;
     c->udp_port                 = port;              /* ★ 与 tcp_port 相同 */
     c->enable_kcp               = 1;
@@ -279,6 +352,16 @@ static inline void ork_demo_fill_host_config(OrkHostConfig* c, uint16_t port,
     c->drive_mode               = 0;                 /* ★ Internal */
     c->log_path                 = ORK_DEVNULL;
     c->log_level                = (uint32_t)OrkLog_Warn;
+
+    /* ---- ADR-0002：bootstrap 安全（memset 已把 reserved_v1_pad 置 0） ---- */
+    c->reserved_v1_pad          = 0;                 /* ★ v2 非零即拒 */
+    c->bootstrap_security_mode  = ork_demo_bootstrap_mode();
+    if (c->bootstrap_security_mode != (int)OrkBootstrapSecurity_PlaintextDev)
+    {
+        c->tls_cert_file            = ork_demo_tls_path("ORK_TLS_CERT", "server.crt");
+        c->tls_key_file             = ork_demo_tls_path("ORK_TLS_KEY",  "server.key");
+        c->tls_handshake_timeout_ms = 5000;
+    }
 }
 
 /**
@@ -301,11 +384,24 @@ static inline void ork_demo_fill_client_config(OrkClientConfig* c, uint16_t port
     c->max_packet_size            = 1200;
     c->connect_timeout_ms         = timeout;
     c->kcp_stream_mode            = 0;                /* ★ OrkFrame 分帧不兼容 stream */
-    c->bootstrap_security_mode    = (int)OrkBootstrapSecurity_PlaintextDev;
-    c->tls_ca_file                = NULL;
-    c->tls_expected_server_name   = NULL;
-    c->tls_use_system_trust_store = 0;
+    c->bootstrap_security_mode    = ork_demo_bootstrap_mode();   /* ★ 与 Host 同源 */
     c->tls_handshake_timeout_ms   = timeout;
+    if (c->bootstrap_security_mode != (int)OrkBootstrapSecurity_PlaintextDev)
+    {
+        /* TLS：信任锚 + 服务器身份都必须给，否则工厂 fail closed。
+         * 测试 CA 不在系统 trust store 里，所以显式禁用系统锚（-1），
+         * 只用 ORK_TLS_CA —— 这样"未受信 CA"场景才有判别力。 */
+        c->tls_ca_file                = ork_demo_tls_path("ORK_TLS_CA", "ca.crt");
+        const char* sn = getenv("ORK_TLS_SERVER_NAME");
+        c->tls_expected_server_name   = (sn != NULL && *sn != '\0') ? sn : "localhost";
+        c->tls_use_system_trust_store = -1;
+    }
+    else
+    {
+        c->tls_ca_file                = NULL;
+        c->tls_expected_server_name   = NULL;
+        c->tls_use_system_trust_store = 0;
+    }
 }
 
 /* ==========================================================================

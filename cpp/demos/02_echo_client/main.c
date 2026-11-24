@@ -32,6 +32,14 @@
  * `ork_client_create` 只接受这两个白名单值，其余一律 `OrkErr_InvalidArg`，
  * 这样旧二进制不会因为结构体长大而读到垃圾内存。
  *
+ * 安全模式（ADR-0002）
+ * -------------------
+ * v2 **没有隐式明文**：`bootstrap_security_mode` 留 0 就是默认 TLS。
+ * 本 demo 的模式由 `ork_demo_bootstrap_mode()` 按载荷能力决定，与服务端
+ * （demo 01）同源：dev 包走显式 `PlaintextDev`（仅 loopback），正式包走 TLS 1.3
+ * （信任锚 `ORK_TLS_CA`、SNI 名 `ORK_TLS_SERVER_NAME`，默认 localhost）。
+ * `ORK_BOOTSTRAP=tls|plaintext` 可显式覆盖。
+ *
  * 用法
  * ----
  *   ./02_echo_client                                # 连 127.0.0.1:9400
@@ -202,7 +210,7 @@ static void probe_log_send(void* ctx, OrkChannel channel, int index, OrkSendResu
 static void usage(const char* prog)
 {
     printf("用法: %s [--host H] [--port P] [--count N] [--timeout SEC] [--help]\n"
-           "  --host     服务端地址（默认 127.0.0.1，明文 bootstrap 只允许 loopback）\n"
+           "  --host     服务端地址（默认 127.0.0.1；明文 bootstrap 只允许 loopback）\n"
            "  --port     TCP bootstrap 与 UDP/KCP 共用端口（默认 9400）\n"
            "  --count    重复发几轮 Reliable 探针（默认 1）\n"
            "  --timeout  整体超时秒数（默认 10）\n",
@@ -256,6 +264,8 @@ int main(int argc, char** argv)
     printf(" sizeof(OrkClientConfig)=%zu (v2)  ORK_CLIENT_CONFIG_V1_SIZE=%u\n",
            sizeof(OrkClientConfig), (unsigned)ORK_CLIENT_CONFIG_V1_SIZE);
     printf(" target = %s:%u\n", host, (unsigned)port);
+    printf(" bootstrap security = %s\n",
+           ork_demo_bootstrap_name(ork_demo_bootstrap_mode()));
     printf(ORK_BANNER_RULE "\n");
 
     /* 头文件与 libork_core.a 不同源时，struct_size 白名单会误判 —— 早退。 */

@@ -75,7 +75,10 @@ typedef enum OrkClientState
 } OrkClientState;
 
 /**
- * @brief Bootstrap 通道安全模式（A1.2，对外稳定 ABI）。
+ * @brief Bootstrap 通道安全模式（A1.2，对外稳定 ABI；ADR-0002 起与
+ * ork_abi.h 中的同名声明为同一契约的双头镜像，Host v2 / Client v2 共用；
+ * 两处声明由共享守卫宏 ORK_BOOTSTRAP_SECURITY_ENUM_DEFINED 互斥——C11
+ * 不允许枚举常量重定义，两个头任意包含顺序均可独立编译）。
  *
  * 数值由本头文件权威定义，**不**镜像内部 C++ BootstrapSecurityMode 编号
  * （C++：PlaintextDevelopment=0 / TlsServerAuthenticated=1）。桥接层
@@ -90,12 +93,15 @@ typedef enum OrkClientState
  * - Tls（= 默认）：TLS 1.3 服务端认证。证书链/信任锚缺失或握手失败即
  *   断开，无明文回退。
  */
+#ifndef ORK_BOOTSTRAP_SECURITY_ENUM_DEFINED
+#define ORK_BOOTSTRAP_SECURITY_ENUM_DEFINED
 typedef enum OrkBootstrapSecurity
 {
     OrkBootstrapSecurity_Default      = 0,  ///< 0 → 默认（= TlsServerAuthenticated）
     OrkBootstrapSecurity_PlaintextDev = 1,  ///< 明文开发模式（须编入 + loopback）
     OrkBootstrapSecurity_Tls          = 2   ///< TLS 1.3 服务端认证（= 默认）
 } OrkBootstrapSecurity;
+#endif /* ORK_BOOTSTRAP_SECURITY_ENUM_DEFINED */
 
 /* ========================================================================== */
 /* 结构体 —— 首字段恒为 struct_size，尾部可扩展                              */

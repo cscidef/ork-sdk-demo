@@ -42,10 +42,11 @@ extern "C" {
 /**
  * @brief ABI 版本号（单调递增）。
  *
- * ork_abi_version() 返回此值。调用方可在加载动态库后核对，
- * 确保头文件与库二进制兼容。
+ * ork_abi_version() 返回此值。这是**接口兼容性探针**（config 布局与调用
+ * 约定是否匹配），不是 TLS 能力探针：TLS 是否编入以包能力清单（manifest）
+ * 与黑盒实测为准，同一 ABI 版本不承诺所有平台能力相同（ADR-0002 §1.3）。
  */
-#define ORK_ABI_VERSION 1u
+#define ORK_ABI_VERSION 2u
 
 /* ========================================================================== */
 /* 枚举 —— 对外稳定 ABI（数值由本头文件权威定义，勿与内部 C++ 枚举混淆）    */
@@ -66,6 +67,32 @@ typedef enum OrkLogLevel
     OrkLog_Error = 4,
     OrkLog_Off   = 5
 } OrkLogLevel;
+
+/**
+ * @brief Bootstrap 通道安全模式（对外稳定 ABI，Host v2 与 Client v2 共用）。
+ *
+ * 数值由本头文件权威定义；ork_client_abi.h 以同一 typedef 名/同一数值
+ * 镜像声明，两处声明由共享守卫宏 ORK_BOOTSTRAP_SECURITY_ENUM_DEFINED
+ * 互斥（C11 不允许枚举常量重定义，即使数值相同），两个头任意包含
+ * 顺序均可独立编译。桥接实现用 static_assert 钉死数值。
+ *
+ * - Default(0) → 默认 TlsServerAuthenticated（生产安全默认）。
+ * - PlaintextDev(1)：仅 -DORK_ALLOW_PLAINTEXT_BOOTSTRAP=ON 的 dev 构建编入，
+ *   且必须显式选择（v1 config 不再隐式映射明文，ADR-0002）；服务端强制
+ *   loopback bind，客户端强制 loopback 目标。仅限本地开发。
+ * - Tls(2)（= 默认）：TLS 1.3 服务端认证。Host 须提供证书链与私钥；
+ *   Client 须提供信任锚与 expected_server_name。缺失或失败即拒绝，
+ *   无明文回退（fail closed）。
+ */
+#ifndef ORK_BOOTSTRAP_SECURITY_ENUM_DEFINED
+#define ORK_BOOTSTRAP_SECURITY_ENUM_DEFINED
+typedef enum OrkBootstrapSecurity
+{
+    OrkBootstrapSecurity_Default      = 0,  ///< 0 → 默认（= TlsServerAuthenticated）
+    OrkBootstrapSecurity_PlaintextDev = 1,  ///< 明文开发模式（须编入 + loopback）
+    OrkBootstrapSecurity_Tls          = 2   ///< TLS 1.3 服务端认证（= 默认）
+} OrkBootstrapSecurity;
+#endif /* ORK_BOOTSTRAP_SECURITY_ENUM_DEFINED */
 
 /**
  * @brief 连接链路类型（OrkConnectionInfo.link）。
@@ -163,10 +190,38 @@ typedef enum OrkError
  * - drive_mode：0=内部 pump 线程自驱；1=调用方 ork_host_pump_once 驱动。
  *   Phase 5H.1 恒为内部线程驱动，pump_once 为兼容桩（协作式让出），
  *   完整外部自驱延后到独立 Phase。
+ *
+ * ADR-0002（v2 布局）尾部追加 Bootstrap 通道安全字段（与 OrkClientConfig
+ * A1.2 对称，Host 是服务端故字段面更窄——无 CA/SNI/系统 trust store）：
+ * - bootstrap_security_mode：OrkBootstrapSecurity 值；0 → 默认 TLS；
+ *   非法值（非 0/1/2）创建即拒绝。
+ * - tls_cert_file：PEM 证书链路径（leaf 在前，含中间链）；TLS 模式必填，
+ *   NULL/空串时创建即拒绝（fail closed）。
+ * - tls_key_file：PEM 私钥路径；TLS 模式必填。加载前做 owner-only 权限
+ *   校验（POSIX：uid==euid 且无 group/other 位；Windows：DACL 仅当前
+ *   用户可访问，宽泛 ACE 即拒绝）。
+ * - tls_handshake_timeout_ms：0 → 默认 5000。超时即断开（无回退）。
+ * - 借用指针（tls_cert_file / tls_key_file）在 create 期间拷贝，调用方
+ *   返回后可立即释放（与 Client 一致）。
+ *
+ * struct_size 版本化（ADR-0002 起双版本并存，64 位平台 LP64 布局）：
+ * - v2（当前）：struct_size = sizeof(OrkHostConfig)（96），TLS 字段可用。
+ *   96B 由 log_level 之后的**显式保留字段 reserved_v1_pad** 实现（把
+ *   v1 尾部 4 字节 padding 显式化），不是自然对齐结果——若去掉该字段，
+ *   int32 的 bootstrap_security_mode 会落进 v1 尾 padding（offset 60），
+ *   sizeof 变 88。保留字段使 v2 首个安全字段严格从 v1 sizeof（64）开始，
+ *   v1/v2 内存区间零重叠。**v2 调用方必须将其置零**（非零创建即拒绝）；
+ *   v1（64B）调用方不含该字段，实现绝不读取/检查该区域。
+ * - v1（ADR-0002 之前）：struct_size = ORK_HOST_CONFIG_V1_SIZE（64），
+ *   实现只读取 v1 已知前缀，安全字段按零值处理 = 默认 TLS。
+ *   **破坏性行为变更（ADR-0002 §1.1）**：v1 不再隐式映射明文开发模式；
+ *   无证书 → 一律创建失败（正式包与 dev 包同口径）。明文必须显式
+ *   v2 + OrkBootstrapSecurity_PlaintextDev（仅 dev 构建 + loopback）。
+ * - 其他值（更小 / 居中 / 更大）一律拒绝（OrkErr_InvalidArg）。
  */
 typedef struct OrkHostConfig
 {
-    uint32_t    struct_size;              ///< = sizeof(OrkHostConfig)
+    uint32_t    struct_size;              ///< = sizeof(OrkHostConfig)（v2）或 ORK_HOST_CONFIG_V1_SIZE（v1）
     uint16_t    tcp_port;                 ///< TCP bootstrap 端口
     uint16_t    udp_port;                 ///< UDP 游戏端口
     int32_t     enable_kcp;               ///< 0=disabled, 1=enabled
@@ -181,7 +236,24 @@ typedef struct OrkHostConfig
     uint32_t    drive_mode;               ///< 0=内部pump线程, 1=调用方自驱
     const char* log_path;                 ///< 日志文件路径（NULL=不写文件）
     uint32_t    log_level;                ///< OrkLogLevel 枚举值
+    /* ---- ADR-0002（v2）：Bootstrap 通道安全（TLS 1.3 / 明文开发模式） ---- */
+    uint32_t    reserved_v1_pad;          ///< 显式保留字段：必须为 0（v2 非零即拒）；钉死 v2=96B
+    int32_t     bootstrap_security_mode;  ///< OrkBootstrapSecurity（0 → 默认 TLS）
+    const char* tls_cert_file;            ///< PEM 证书链路径（leaf 在前）；TLS 必填
+    const char* tls_key_file;             ///< PEM 私钥路径；TLS 必填，owner-only 校验
+    uint32_t    tls_handshake_timeout_ms; ///< TLS 握手超时 ms（0 → 默认 5000）
 } OrkHostConfig;
+
+/**
+ * @brief v1 OrkHostConfig 的 struct_size（ADR-0002 之前布局，64 字节）。
+ *
+ * v1 调用方（由旧头文件编译的二进制）传入本值；实现只读取 v1 已知前缀，
+ * 安全字段按零值处理 = 默认 TLS（无证书 → fail closed）。供测试模拟旧
+ * 调用方使用。数值由 ork_abi.cpp 的 static_assert 从当前布局推导钉死
+ * （v1 末字段 log_level 止于 60，向上对齐到结构体对齐 8 → 64；v2 用
+ * 显式 reserved_v1_pad 占据 60..64，v1 调用方该区域是 padding，实现不读）。
+ */
+#define ORK_HOST_CONFIG_V1_SIZE 64u
 
 /**
  * @brief 单条连接只读信息快照。
@@ -304,7 +376,8 @@ typedef struct OrkHost_s* OrkHost;
 
 /**
  * @brief 创建宿主实例。
- * @param config     配置（不可为 NULL；struct_size 必须 = sizeof(OrkHostConfig)）
+ * @param config     配置（不可为 NULL；struct_size 必须为 sizeof(OrkHostConfig)
+ *                   （v2）或 ORK_HOST_CONFIG_V1_SIZE（v1，默认 TLS，无证书即拒绝））
  * @param callbacks  回调集合（不可为 NULL；struct_size 必须 = sizeof(OrkHostCallbacks)）
  * @param out_host   [out] 成功时写入句柄
  * @return OrkOk 或错误码（失败详情见 ork_last_error()）
@@ -381,7 +454,12 @@ OrkExport const char* ork_last_error(void);
 
 /* ---- ABI 版本 ---- */
 
-/** @brief 返回 ABI 版本号（= ORK_ABI_VERSION，当前为 1）。 */
+/**
+ * @brief 返回 ABI 版本号（= ORK_ABI_VERSION，当前为 2）。
+ *
+ * 接口兼容性探针（config 布局 / 调用约定），非 TLS 能力探针；
+ * TLS 能力以包能力清单与黑盒实测为准（ADR-0002 §1.3）。
+ */
 OrkExport uint32_t ork_abi_version(void);
 
 #ifdef __cplusplus

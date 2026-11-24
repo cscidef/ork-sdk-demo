@@ -26,13 +26,17 @@
  *   - `ork_host_stop` / `ork_host_destroy` **绝对不能**在回调里调用 ——
  *     它们要 join 当前这条 pump 线程，会自死锁。
  *
- * 安全模式
- * --------
- * C ABI Host 恒定使用 `BootstrapSecurityMode::PlaintextDevelopment`
- * （见 ork_abi.cpp 的 BuildTransportConfig），因此：
- *   - 需要 SDK 以 `-DORK_ALLOW_PLAINTEXT_BOOTSTRAP=ON` 构建（本仓随包库即是）；
- *   - bind 被强制收敛到 loopback，只能本机客户端连接；
- *   - 生产环境请改用 C++ SDK（见 demo 03）并配置 TLS 1.3 证书。
+ * 安全模式（ADR-0002 / ABI v2）
+ * ----------------------------
+ * v2 起 Host 也有 bootstrap 安全字段，**没有隐式明文**：留 0 = 默认 TLS，
+ * 缺 `tls_cert_file` / `tls_key_file` 就在 `ork_host_create` fail closed。
+ * 本 demo 的模式由 `ork_demo_bootstrap_mode()`（demo_support_c.h）统一决定：
+ *   - dev 包（编入明文）→ 显式 `OrkBootstrapSecurity_PlaintextDev`，
+ *     bind 被强制收敛到 loopback，启动时打一条 critical 告警；
+ *   - 正式包（明文 OFF、TLS ON）→ TLS 1.3，证书取 `ORK_TLS_CERT` / `ORK_TLS_KEY`
+ *     （未设时回落 `$ORK_REPO/build/tls-test-certs/`，仅测试用）；
+ *   - `ORK_BOOTSTRAP=tls|plaintext` 可显式覆盖，用于对照实验。
+ * 客户端（demo 02）用同一个函数选模式，两端必须一致。
  *
  * 用法
  * ----
@@ -250,6 +254,18 @@ int main(int argc, char** argv)
     cfg.log_path            = ork_demo_env_log_file();
     cfg.log_level           = ork_demo_env_log_level("host");
 
+    /* ADR-0002（v2）：bootstrap 安全必须显式选。留 0 = 默认 TLS，
+     * 无证书就 fail closed —— 旧版「不设也能跑明文」的行为已被移除。
+     * reserved_v1_pad 必须为 0（复合字面量已零初始化，这里显式钉一遍）。 */
+    cfg.reserved_v1_pad         = 0;
+    cfg.bootstrap_security_mode = ork_demo_bootstrap_mode();
+    if (cfg.bootstrap_security_mode != (int)OrkBootstrapSecurity_PlaintextDev)
+    {
+        cfg.tls_cert_file            = ork_demo_tls_path("ORK_TLS_CERT", "server.crt");
+        cfg.tls_key_file             = ork_demo_tls_path("ORK_TLS_KEY",  "server.key");
+        cfg.tls_handshake_timeout_ms = 5000;
+    }
+
     OrkHostCallbacks cb = ORK_HOST_CALLBACKS_INIT;
     cb.user             = NULL;       /* demo 用全局变量，故无需上下文指针 */
     cb.on_connected     = on_connected;
@@ -284,8 +300,14 @@ int main(int argc, char** argv)
     signal(SIGINT,  on_signal);
     signal(SIGTERM, on_signal);
 
-    printf("[host] listening on 127.0.0.1:%u  (TCP bootstrap + UDP/KCP)\n", (unsigned)port);
-    printf("[host] bootstrap security = PlaintextDevelopment (loopback only, 开发用途)\n");
+    printf("[host] listening on %s:%u  (TCP bootstrap + UDP/KCP)\n",
+           cfg.bootstrap_security_mode == (int)OrkBootstrapSecurity_PlaintextDev
+               ? "127.0.0.1" : "0.0.0.0",
+           (unsigned)port);
+    printf("[host] bootstrap security = %s\n",
+           ork_demo_bootstrap_name(cfg.bootstrap_security_mode));
+    if (cfg.bootstrap_security_mode != (int)OrkBootstrapSecurity_PlaintextDev)
+        printf("[host] tls cert = %s\n", cfg.tls_cert_file);
     printf("[host] encryption = %s, kcp = %s, max_packet = %u B\n",
            cfg.enable_encryption ? "on" : "off",
            cfg.enable_kcp ? "on" : "off",

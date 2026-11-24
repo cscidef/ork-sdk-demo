@@ -90,21 +90,30 @@ ctest --test-dir build-merged-macos --output-on-failure
 configure 阶段应该看到这几行（用来确认选对了形态）：
 
     --   payload : merged archive (.../cpp/lib/macos-arm64/libork_static.a)
-    --   package : ork-static-sdk-0.2.0-darwin-arm64 — built from 2f831a16...
+    --   package : ork-static-sdk-0.2.3-darwin-arm64 — built from 89bf90e5...
     --   plaintext bootstrap: OFF
+    --   tls channel        : ON
 
 ---
 
-## 两种开关的组合，别搞混
+## 两种 bootstrap 模式，别搞混
 
-| 手头的包 | `plaintext bootstrap` | 能跑什么 |
+ADR-0002 起 Host C ABI 是 v2（`OrkHostConfig` 96 B），`bootstrap_security_mode` 留 0
+即默认 TLS；本目录的 **0.2.3 正式包**（`plaintext_bootstrap_compiled=false`、
+`bootstrap_tls=enabled`）走 TLS 1.3，需要证书与私钥。
+`demo_support_c.h::ork_demo_bootstrap_mode()` 读 `manifest.json` 自动选模式，Host 与
+Client 同源；`ORK_BOOTSTRAP=tls|plaintext` 可显式覆盖。
+
+| 手头的包 | 默认模式 | 能跑什么 |
 | --- | --- | --- |
-| `pack_static.sh` 默认（OFF） | OFF | 只能验证链接与 fail-closed 契约；`ctest` 的三条明文用例会在 `ork_host_create` / `ork_client_create` 处 fail closed，这是**预期**，不是缺陷 |
-| 打一份 `--allow-plaintext-bootstrap` 的开发包（macOS 用 shell 参数，Windows 才是 PowerShell 的 `-AllowPlaintextBootstrap`） | ON | 全量测试：ctest 3/3 |
+| 本目录 0.2.3 正式包（来源 `89bf90e5`） | `Tls` | 给测试证书后 `ctest 3/3`、TLS 回显、05/06/07 demo |
+| `--allow-plaintext-bootstrap` 打出的 dev-only 包（包 ID 带 `-dev-plaintext`） | `PlaintextDev` | 明文 loopback 联调，全量测试：ctest 3/3 |
 
-`FindOrk.cmake` 的判定顺序是：显式 `-DORK_PLAINTEXT_BOOTSTRAP=ON|OFF` → 载荷里的
-`manifest.json` → 形态推断。所以只要把 `manifest.json` 一起放进来，它就会自动对齐，
-不用手填。
+`FindOrk.cmake` 的判定顺序是：显式 `-DORK_PLAINTEXT_BOOTSTRAP=ON|OFF` /
+`-DORK_HAS_TLS=ON|OFF` → 载荷里的 `manifest.json` → 形态推断。只要把
+`manifest.json` 一起放进来就会自动对齐，不用手填。TLS 证书用
+`ORK_TLS_CERT` / `ORK_TLS_KEY` / `ORK_TLS_CA` 指定，未设时回落
+`$ORK_REPO/build/tls-test-certs/`（`scripts/gen_test_certs.sh` 生成）。
 
 ---
 
@@ -112,8 +121,9 @@ configure 阶段应该看到这几行（用来确认选对了形态）：
 
 - 宿主链接报 `SSL_*` / `sodium_*` 未定义 → 拿到的是分离库，不是交付包；改用
   `libork_static.a`。
-- `-DORK_PLAINTEXT_BOOTSTRAP=ON` 但包是 OFF → 编译期定义与归档不一致，运行期仍
-  fail closed；开关注释里写了必须以归档为准。
+- `ORK_BOOTSTRAP=plaintext` 但链的是正式包 → `ork_host_create` 报
+  `PlaintextDevelopment is not compiled into this build`；这是预期，改用 `Tls`
+  或换 dev-only 包。开关必须与归档能力一致。
 - configure 里 `package : no manifest.json` → 只拷了 `.a`，没拷 `manifest.json`。
   能跑，但看不出这个库是哪次提交打的。
 - `missing required architecture arm64` → 拷错了平台的包；macOS 交付包只有 arm64，

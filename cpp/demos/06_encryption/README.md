@@ -36,15 +36,24 @@ Round B 就是把服务端关掉做对照 —— 客户端两轮都填 `enable_e
 
 ## ★ Bootstrap 通道本身的安全 ≠ 数据通道的加密
 
-本 demo（以及 C ABI Host 恒定使用的 `PlaintextDevelopment` 模式）里
-**bootstrap 走明文 TCP**，所以 SDK 会被强制 bind 到 loopback，并在启动时打一条
-**critical** 告警。这条告警只有 `ORK_LOG_LEVEL=off` 才会被抑制。
+ADR-0002（ABI v2）起 **Host 也有 bootstrap 安全字段**，两种模式都能跑本 demo：
 
-因此本仓的 SDK 包是 **dev 包**（`manifest.json` 里
-`plaintext_bootstrap_compiled=true`），只用于本地回环演示。交付到生产的正式包
-是 `plaintext_bootstrap_compiled=false`（TLS-only），C ABI 目前**没有** TLS
-bootstrap 的配置字段，生产接入请使用 C++ 的 `SessionFramework` +
-`TlsServerAuthenticated` + TLS 1.3 证书链/私钥（本仓不演示 C++ 接入面）。
+| 载荷 | `bootstrap_security_mode` | bootstrap 通道 | bind |
+| --- | --- | --- | --- |
+| dev 包（`plaintext_bootstrap_compiled=true`） | 显式 `PlaintextDev` | 明文 TCP | 强制 loopback + 启动 **critical** 告警 |
+| 正式包（`plaintext_bootstrap_compiled=false`、`bootstrap_tls=enabled`） | `Tls` | TLS 1.3（需证书链/私钥） | 按配置监听 |
+
+模式由 `demo_support_c.h` 的 `ork_demo_bootstrap_mode()` 按载荷能力自动选，
+Host 与 Client 取同一来源；`ORK_BOOTSTRAP=tls|plaintext` 可显式覆盖。
+明文那条 critical 告警只有 `ORK_LOG_LEVEL=off` 才会被抑制。
+
+**v2 没有隐式明文**：`bootstrap_security_mode` 留 0 就是默认 TLS，Host 缺
+`tls_cert_file` / `tls_key_file` 会在 `ork_host_create` fail closed。
+TLS 模式的测试证书用 `ORK_TLS_CERT` / `ORK_TLS_KEY` / `ORK_TLS_CA` 指定
+（未设时回落 `$ORK_REPO/build/tls-test-certs/`，由 harmonia_ork 的
+`scripts/gen_test_certs.sh` 生成，仅测试用、绝不入库）。
+
+本 demo 的 A/B 两轮切换的是**数据面 AEAD**，与 bootstrap 用明文还是 TLS 无关。
 
 ## 纯 C 实现
 

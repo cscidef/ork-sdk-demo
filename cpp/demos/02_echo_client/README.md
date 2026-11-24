@@ -41,8 +41,16 @@ const char*     ork_client_last_error(void);
 
 `create` 对 `struct_size` 做的是 **精确版本白名单**（只接受 72 与 96）——
 居中值、更大值一律 `OrkErr_InvalidArg`，杜绝部分填充与未来版本被静默截断。
-本 demo 用 v2，并显式设 `bootstrap_security_mode = OrkBootstrapSecurity_PlaintextDev`
-以匹配 `ORK_ALLOW_PLAINTEXT_BOOTSTRAP=ON` 构建的服务端。
+本 demo 用 v2，`bootstrap_security_mode` 由 `demo_support_c.h` 的
+`ork_demo_bootstrap_mode()` 按**载荷能力**决定，与服务端（demo 01）同源：
+
+| 载荷 | 选中的模式 | 额外要求 |
+| --- | --- | --- |
+| dev 包（`plaintext_bootstrap_compiled=true`） | 显式 `PlaintextDev` | 只能连 loopback |
+| 正式包（明文 OFF、`bootstrap_tls=enabled`） | `Tls` | `ORK_TLS_CA`（受信 CA）+ `ORK_TLS_SERVER_NAME`（默认 `localhost`） |
+
+`ORK_BOOTSTRAP=tls|plaintext` 可显式覆盖。**v2 没有隐式明文**：这个字段留 0
+就是默认 TLS，与服务端不一致时连不上（服务端缺证书会直接 create 失败）。
 
 ## 状态机
 

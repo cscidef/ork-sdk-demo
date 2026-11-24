@@ -30,7 +30,8 @@ cpp/
 │   └── ork_export.h                跨平台符号可见性
 ├── thirdparty/include/         随包分发的 header-only 依赖（asio / fmt / ikcp / …）
 ├── lib/macos-arm64/            合并库 libork_static.a + manifest.json + SHA256SUMS.txt
-├── lib/windows-x64/            Windows 交付载荷（dev 包：plaintext ON / tls disabled）
+├── lib/windows-x64/            Windows 交付载荷（0.2.3 正式包；ork_static.lib 超 GitHub
+│                               100 MB 限制不入库，用 scripts/fetch_windows_payload.sh 取）
 ├── demos/
 │   ├── common/demo_support_c.h 纯 C11 demo / test 共用小工具（非 SDK 的一部分）
 │   ├── 01_echo_server/         main.c + CMakeLists.txt + README.md
@@ -44,7 +45,7 @@ cpp/
 
 | 项 | 要求 | 说明 |
 |----|------|------|
-| 平台 | **macOS arm64**（`lib/macos-arm64/`）与 **Windows x64**（`lib/windows-x64/`）都已放交付单库 | 其他 triplet 需自行放入 `lib/<os>-<arch>/`，`FindOrk.cmake` 会自动按 `ORK_PLATFORM` 选取，也可 `-DORK_PLATFORM=…` 覆盖 |
+| 平台 | **macOS arm64**（`lib/macos-arm64/`）与 **Windows x64**（`lib/windows-x64/`）都是 0.2.3 正式包；Windows 的 `ork_static.lib` 因 110 MB 超过 GitHub 单文件限制不入库，首次使用先跑 `scripts/fetch_windows_payload.sh` | 其他 triplet 需自行放入 `lib/<os>-<arch>/`，`FindOrk.cmake` 会自动按 `ORK_PLATFORM` 选取，也可 `-DORK_PLATFORM=…` 覆盖 |
 | CMake | **≥ 3.20** | 工程用 `cmake_minimum_required(VERSION 3.20)`；CMake 4.x 已移除 < 3.5 的兼容层 |
 | 编译器 | 支持 **C11**（+ C++ 链接驱动） | AppleClang 15+ / Clang 14+ / GCC 11+ / MSVC 19.30+。源文件全是 `.c`；链接走 C++ 驱动，因为归档内部是 C++ 实现 |
 | OpenSSL | **可选** | 纯 C demo 不需要；只有 C++ 消费者 include `<asio/ssl.hpp>` 时才需要头。实现已并入单库，**不链接** `libssl` / `libcrypto` |
@@ -239,16 +240,20 @@ ORK_LOG_LEVEL=trace|debug|info|warn|error|off   # 默认 warn
 * **MSVC 运行时必须是 `/MD`（默认）**。Ork 归档用 `/MD` 编译，消费方若改 `/MT`
   会在链接期撞 `LNK2038: RuntimeLibrary 不匹配`。`CMakeLists.txt` 只对 Ork 自身
   强制了 `CMAKE_MSVC_RUNTIME_LIBRARY`，下游工程若自己覆盖了该变量，需要保持同值。
-* **`ORK_ALLOW_PLAINTEXT_BOOTSTRAP` 必须与归档的构建选项一致**。这个开关决定
-  库内是否编入明文 bootstrap 路径。`FindOrk.cmake` 的判定顺序是：显式
-  `-DORK_PLAINTEXT_BOOTSTRAP=ON|OFF` → 载荷里的 `manifest.json` → 默认 OFF。
-  **交付到生产的正式包是 OFF（TLS-only）**，拿它跑本仓 demo 会在
-  `ork_host_create` 处 fail closed —— 那是预期的安全默认，不是包坏了。C ABI 目前
-  没有 TLS 配置字段，所以本仓 `lib/macos-arm64/` 放的是 **dev 包**
-  （`plaintext_bootstrap_compiled=true`，仅 loopback），供 demo 本地运行。
-* **C ABI Host 恒定使用 `PlaintextDevelopment` bootstrap**，因此 SDK 会把监听
-  地址强制收敛到 loopback。生产接入请使用 C++ 的 `SessionFramework` +
-  `TlsServerAuthenticated` + TLS 1.3 证书链 / 私钥（本仓只演示 C ABI）。
+* **bootstrap 模式必须与归档能力一致**。ADR-0002 起 Host C ABI 是 v2
+  （`OrkHostConfig` 96 B），带 `bootstrap_security_mode` / `tls_cert_file` /
+  `tls_key_file`；`bootstrap_security_mode` 留 0 即默认 TLS，缺证书会 fail closed。
+  `demo_support_c.h::ork_demo_bootstrap_mode()` 读 `manifest.json` 自动选 `Tls`
+  或 `PlaintextDev`，Host 与 Client 同源；`ORK_BOOTSTRAP=tls|plaintext` 可显式覆盖。
+  本仓 `lib/macos-arm64/` 与 `lib/windows-x64/` 对应的都是 **0.2.3 正式包**
+  （TLS ON、明文 OFF）；Windows 那个 110 MB 的 `ork_static.lib` 不入库，先跑
+  `scripts/fetch_windows_payload.sh` 从 harmonia_ork 的 `dist/windows` 取。跑 demo
+  需要测试证书（`ORK_TLS_CERT` / `ORK_TLS_KEY` / `ORK_TLS_CA`，或
+  `$ORK_REPO/build/tls-test-certs/`）；要跑明文 loopback 得另打 dev-only 包
+  （`--allow-plaintext-bootstrap` / `-AllowPlaintextBootstrap`）。
+* **`FindOrk.cmake` 的能力开关判定顺序**：显式 `-DORK_PLAINTEXT_BOOTSTRAP=ON|OFF`
+  / `-DORK_HAS_TLS=ON|OFF` → 载荷里的 `manifest.json` → 形态推断。正式包选
+  `plaintext` 时 `ork_host_create` 会 fail closed，这是预期的安全默认，不是包坏了。
 * **`ork_host_pump_once()` 是 1ms 协作式让出的桩**：内部恒由独立 pump 线程驱动 IO，
   这个函数**不会**驱动网络循环。真正「调用方独占驱动」的是
   `ork_client_pump_once()`（`io.poll()` + `io.restart()`）。

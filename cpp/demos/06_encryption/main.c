@@ -28,11 +28,12 @@
  * 实际是否加密以服务端下发的 BootstrapFrame.flags 为准
  * （见 ork_client_abi.h 的 @note）。Round B 就是把服务端关掉做对照。
  *
- * ★ Bootstrap 通道本身的安全 ≠ 数据通道的加密。C ABI Host 恒定使用
- *   PlaintextDevelopment 模式（明文 TCP bootstrap），所以 SDK 会被强制
- *   bind 到 loopback，并在启动时打一条 critical 告警。
- *   生产环境请以 C++ SDK 接入（`SessionFramework` + TLS 1.3 证书），
- *   C ABI 目前没有 TLS bootstrap 的配置字段。
+ * ★ Bootstrap 通道本身的安全 ≠ 数据通道的加密。ADR-0002（ABI v2）起 Host
+ *   也有 bootstrap 安全字段：dev 包走显式 `PlaintextDev`（明文 TCP bootstrap，
+ *   bind 强制 loopback + 启动 critical 告警），正式包走 TLS 1.3（需证书）。
+ *   模式由 `ork_demo_bootstrap_mode()` 按载荷能力统一决定，Host / Client 同源。
+ *   两轮 A/B 切换的是**数据面 AEAD**（`enable_encryption`），与 bootstrap
+ *   通道用明文还是 TLS 无关。
  *
  * 依赖边界
  * --------
