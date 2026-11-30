@@ -329,4 +329,37 @@ OrkExport const char* ork_client_last_error(void);
 } /* extern "C" */
 #endif
 
+/* =============================================================================
+ * 编译期布局闸门（0.2.4 新增）
+ *
+ * 与 ork_abi.h 的 OrkHostConfig 闸门同源：ABI 结构体的 sizeof / 关键字段
+ * offset 必须与已发布版本一致。这里钉的是**跨平台不变量**，因此在 macOS
+ * (LP64) 与 Windows (LLP64) 上取值相同；一旦有人把定宽类型换成 long /
+ * wchar_t 之类平台可变类型，两边至少有一边编译失败。
+ *
+ * 运行时仍需比对 ork_abi_version()，本闸门只证明头文件自身布局未漂移。
+ * ========================================================================== */
+#if defined(__cplusplus)
+static_assert(sizeof(OrkClientConfig) == 96,
+              "OrkClientConfig must be 96 bytes (ABI v2). Header/library version mismatch?");
+static_assert(offsetof(OrkClientConfig, bootstrap_security_mode) == 68,
+              "OrkClientConfig.bootstrap_security_mode must sit at offset 68 "
+              "(v1 field end). Layout forked from the published ABI.");
+static_assert(ORK_CLIENT_CONFIG_V1_SIZE == 72u,
+              "ORK_CLIENT_CONFIG_V1_SIZE must stay 72 (v1 sizeof).");
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(OrkClientConfig) == 96,
+               "OrkClientConfig must be 96 bytes (ABI v2). Header/library version mismatch?");
+_Static_assert(offsetof(OrkClientConfig, bootstrap_security_mode) == 68,
+               "OrkClientConfig.bootstrap_security_mode must sit at offset 68 "
+               "(v1 field end). Layout forked from the published ABI.");
+_Static_assert(ORK_CLIENT_CONFIG_V1_SIZE == 72u,
+               "ORK_CLIENT_CONFIG_V1_SIZE must stay 72 (v1 sizeof).");
+#else
+typedef char ork_client_config_must_be_96_bytes_v2[sizeof(OrkClientConfig) == 96 ? 1 : -1];
+typedef char ork_client_config_tls_mode_must_be_at_68[
+    offsetof(OrkClientConfig, bootstrap_security_mode) == 68 ? 1 : -1];
+typedef char ork_client_config_v1_size_must_be_72[ORK_CLIENT_CONFIG_V1_SIZE == 72u ? 1 : -1];
+#endif
+
 #endif /* ORK_SDK_C_ORK_CLIENT_ABI_H */

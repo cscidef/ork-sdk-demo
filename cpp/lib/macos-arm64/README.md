@@ -1,130 +1,91 @@
-# macOS arm64 payload — 放置清单
+# Ork 完整静态 SDK（macOS arm64）
 
-`FindOrk.cmake` 认两种载荷形态，**合并包优先**（目录里只要出现 `libork_static.a`
-或 `ork_static.lib`，就按合并包处理，不再找五个分离库）。放其中一种进本目录即可。
+单一静态归档 + 三份 C ABI 头，供 C / C++ / C#（P/Invoke）宿主直接链接。
+包 ID：ork-static-sdk-0.2.4-darwin-arm64
 
----
+## 包内容
 
-## A. 合并包（交付物，推荐）
+    include/ork/sdk/c/ork_abi.h          宿主侧 C ABI
+    include/ork/sdk/c/ork_client_abi.h   客户端侧 C ABI
+    include/ork/sdk/c/ork_export.h       导出宏（静态消费无需定义任何宏）
+    lib/libork_static.a                 单一合并归档（ork 自身 + 全部第三方静态依赖）
+    manifest.json                       本包实测元数据
+    SHA256SUMS.txt                      载荷哈希清单（含 manifest.json）
+    THIRD-PARTY-NOTICES.md              第三方组件与许可
+    README.md                           本文件
 
-来源：`harmonia_ork` 里跑 `scripts/package/macos/pack_static.sh` 产出的
-`dist/macos/`。
+包内共 8 个文件（3 头 + 1 归档 + 4 元数据），无符号链接、无额外平台目录。
 
-| 放到本目录的文件 | 从哪拷 | 必需 |
-| --- | --- | --- |
-| `libork_static.a` | `dist/macos/lib/libork_static.a` | **是** |
-| `manifest.json` | `dist/macos/manifest.json` | 否，但放了 configure 会打出包版本与来源提交 |
-| `SHA256SUMS.txt` | 由 `dist/macos/SHA256SUMS.txt` 改写成 **demo 布局** | 否，用来核对拷进来的是不是同一个包 |
+## 快速接入
 
-三份 C ABI 头**不放这里**，覆盖到 `cpp/include/ork/sdk/c/`：
+    cc  -std=c11 -I include app.c   -L lib -lork_static -lc++
+    c++ -std=c++20 -I include app.cpp -L lib -lork_static -lc++
 
-    cpp/include/ork/sdk/c/ork_abi.h
-    cpp/include/ork/sdk/c/ork_client_abi.h
-    cpp/include/ork/sdk/c/ork_export.h
+系统依赖为打包时实测到的**最小**集合（在候选池上逐个摘除重链 + otool -L 回读）：
 
-合并包里 OpenSSL 3.6.3、libsodium、kcp、fmt 都已并入，**不需要**再放
-`libssl.a` / `libcrypto.a` / `libsodium.a`，链了反而重复引入。OpenSSL **头文件**只有
-C++ 消费者 include `<asio/ssl.hpp>` 时才需要（纯 C demo 用不到），Homebrew 装好即可，
-找不到时传 `-DOPENSSL_ROOT_DIR=/opt/homebrew/opt/openssl@3`。
+    -lc++
 
-本包的最低部署目标是 **macOS 26.0**（取归档内所有 Mach-O 成员 `minos` 的最大值），
-构建时 `-DCMAKE_OSX_DEPLOYMENT_TARGET` 不要低于 26.0，否则链接器会拒绝。
+运行时实际加载的动态库：
 
----
+- /usr/lib/libSystem.B.dylib
+- /usr/lib/libc++.1.dylib
 
-## B. 分离库（已移除）
+## 规格（均为打包时实测）
 
-旧的分离库回退形态（`libork_core.a` + `libork_platform.a` + `libkcp.a` / `libfmt.a` /
-`libyaml-cpp.a`，外加外部 OpenSSL 与 libsodium）已随 C++ SDK 源码一并移除。
-`FindOrk.cmake` 只认合并归档，找不到就直接在 configure 阶段报错，不再回落——所以本目录
-必须存在 `libork_static.a`。
+| 项 | 值 |
+| --- | --- |
+| 平台 | darwin / arm64（单架构，非 universal） |
+| 最低 macOS | 26.0（各成员 minos 最大值；分布 26.0:1） |
+| 构建类型 | Release（CMake generator: Unix Makefiles；Debug 为调试构建配置，TLS ON、明文 OFF 与 Release 相同） |
+| 编译器 | clang version 21.0.0 (clang-2100.4.1.1) |
+| ABI 版本 | 2（归档内已定义的 ork_* C 函数 22 个） |
+| Bootstrap 通道 | enabled（OpenSSL 3.6.3 静态合并） |
+| 明文开发模式 | 未编入（ORK_ALLOW_PLAINTEXT_BOOTSTRAP=OFF） |
+| 源 | feat/ork-0.2.4-config-mapping@a1b9f03f836cbc47f5af7a5b176750315e057c51（dirty=true） |
 
----
+## 安全行为（Host 与 Client 两面不同，请分别接入）
 
-## 复制命令
+### Host C ABI：ork_host_create（include/ork/sdk/c/ork_abi.h）
 
-```bash
-ORK=/Users/<you>/hadoWorld/HADO-PROJ/harmonia_ork
-DEMO=/Users/<you>/hadoWorld/HADO-PROJ/ork-sdk-demo
+- OrkHostConfig v2（ADR-0002）提供 bootstrap_security_mode / tls_cert_file / tls_key_file /
+  tls_handshake_timeout_ms：0（默认）= TLS 1.3 服务端认证，需提供证书链与私钥（私钥
+  owner-only 权限校验）；缺失即拒绝，无明文回退。
+- **破坏性行为变更**：v1 布局（struct_size=64）不再隐式映射明文，按默认 TLS 处理，
+  无证书一律创建失败；明文必须显式 v2 + OrkBootstrapSecurity_PlaintextDev。
+- 明文开发模式（ORK_ALLOW_PLAINTEXT_BOOTSTRAP=OFF）：未编入。
+  该构建下显式 PlaintextDev 会 **fail closed**（返回 OrkErr_InvalidArg 与
+  ork_last_error() 文本）：明文未编入。TLS 模式可用，但必须提供 tls_cert_file/tls_key_file；
+  无证书的默认 TLS 与 v1 旧布局一律拒绝（ADR-0002 破坏性变更）。这是预期的安全行为，不是打包缺陷。
 
-# 1) 库 + 元数据（合并包形态）
-cp "$ORK/dist/macos/lib/libork_static.a" "$DEMO/cpp/lib/macos-arm64/"
-cp "$ORK/dist/macos/manifest.json"       "$DEMO/cpp/lib/macos-arm64/"
+### Client C ABI：ork_client_create（include/ork/sdk/c/ork_client_abi.h）
 
-# 2) 三份头
-cp "$ORK/dist/macos/include/ork/sdk/c/"*.h "$DEMO/cpp/include/ork/sdk/c/"
+- 默认 TLS 1.3 服务端认证：bootstrap_security_mode 为 0（或 v1 调用方未填该字段）即取
+  默认 TLS；TLS 模式下 tls_expected_server_name 必填（同时用于 SNI 与 SAN/hostname
+  校验），留空即在连接阶段 fail closed，没有明文回退。
+- TLS 可配置项：tls_ca_file（私有 CA 的 PEM 路径，留空则只用系统信任库）、
+  tls_expected_server_name、tls_use_system_trust_store（0=默认启用 / 1=启用 / -1=禁用）、
+  tls_handshake_timeout_ms（0 → 5000，超时即断开）。
+- 明文（PlaintextDevelopment）同样只在本包明文选项为 ON 的开发构建中可用，且客户端
+  目标强制回环；不是生产模式。
+- 本包 Bootstrap TLS 通道状态：enabled（取自清单 # tls= 行）。该值为 disabled 时
+  Client 面同样建立不了 TLS 连接，不会静默降级为明文。
 
-# 3) 清单：交付包的 SHA256SUMS.txt 是「包内布局」（include/…、lib/…、README、
-#    THIRD-PARTY-NOTICES），本目录是「demo 布局」（头在 ../../include，库平铺）。
-#    不能直接 cp，否则 shasum -c 会有 5 条找不到文件。改成按 demo 布局重写路径、
-#    去掉本目录没有的两份文档条目：
-sed -e 's|  include/ork/sdk/c/|  ../../include/ork/sdk/c/|' \
-    -e 's|  lib/libork_static.a|  libork_static.a|' \
-    -e '/  README\.md$/d' -e '/  THIRD-PARTY-NOTICES\.md$/d' \
-    "$ORK/dist/macos/SHA256SUMS.txt" > "$DEMO/cpp/lib/macos-arm64/SHA256SUMS.txt"
+## 验收边界（不夸大）
 
-# 4) 校验（5 条全 OK）+ 确认拷进来的是打出来的那个包
-cd "$DEMO/cpp/lib/macos-arm64"
-shasum -a 256 -c SHA256SUMS.txt
-shasum -a 256 libork_static.a | cut -d' ' -f1
-python3 -c "import json;print(json.load(open('manifest.json'))['archives']['merged']['sha256'])"
-```
+本包已通过：构建契约检查（静态宏三态 / C ABI 头 / 归档清单）、libtool 合并成员
+零丢失与索引有效、符号私有化全局面白名单校验、-force_load 全量链接、最小 C11
+黑盒消费工程运行、C ABI 与 Unity C# 镜像 parity、dist 回读哈希与目录白名单。
 
-`shasum -c` 应 5/5 OK；最后两行输出必须相同。
+本包**未**宣称：Production 就绪、TLS 配置正确性或安全性经过审计、跨机连通性、
+性能指标。这些必须在你的目标环境里自行验证。
 
----
+## 限制
 
-## 构建与测试
-
-```bash
-cd "$DEMO/cpp"
-cmake -B build-merged-macos -S . \
-      -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_OSX_ARCHITECTURES=arm64 \
-      -DCMAKE_OSX_DEPLOYMENT_TARGET=26.0 \
-      -DORK_PLATFORM=macos-arm64
-cmake --build build-merged-macos -j 8
-ctest --test-dir build-merged-macos --output-on-failure
-```
-
-configure 阶段应该看到这几行（用来确认选对了形态）：
-
-    --   payload : merged archive (.../cpp/lib/macos-arm64/libork_static.a)
-    --   package : ork-static-sdk-0.2.3-darwin-arm64 — built from 89bf90e5...
-    --   plaintext bootstrap: OFF
-    --   tls channel        : ON
-
----
-
-## 两种 bootstrap 模式，别搞混
-
-ADR-0002 起 Host C ABI 是 v2（`OrkHostConfig` 96 B），`bootstrap_security_mode` 留 0
-即默认 TLS；本目录的 **0.2.3 正式包**（`plaintext_bootstrap_compiled=false`、
-`bootstrap_tls=enabled`）走 TLS 1.3，需要证书与私钥。
-`demo_support_c.h::ork_demo_bootstrap_mode()` 读 `manifest.json` 自动选模式，Host 与
-Client 同源；`ORK_BOOTSTRAP=tls|plaintext` 可显式覆盖。
-
-| 手头的包 | 默认模式 | 能跑什么 |
-| --- | --- | --- |
-| 本目录 0.2.3 正式包（来源 `89bf90e5`） | `Tls` | 给测试证书后 `ctest 3/3`、TLS 回显、05/06/07 demo |
-| `--allow-plaintext-bootstrap` 打出的 dev-only 包（包 ID 带 `-dev-plaintext`） | `PlaintextDev` | 明文 loopback 联调，全量测试：ctest 3/3 |
-
-`FindOrk.cmake` 的判定顺序是：显式 `-DORK_PLAINTEXT_BOOTSTRAP=ON|OFF` /
-`-DORK_HAS_TLS=ON|OFF` → 载荷里的 `manifest.json` → 形态推断。只要把
-`manifest.json` 一起放进来就会自动对齐，不用手填。TLS 证书用
-`ORK_TLS_CERT` / `ORK_TLS_KEY` / `ORK_TLS_CA` 指定，未设时回落
-`$ORK_REPO/build/tls-test-certs/`（`scripts/gen_test_certs.sh` 生成）。
-
----
-
-## 常见错误
-
-- 宿主链接报 `SSL_*` / `sodium_*` 未定义 → 拿到的是分离库，不是交付包；改用
-  `libork_static.a`。
-- `ORK_BOOTSTRAP=plaintext` 但链的是正式包 → `ork_host_create` 报
-  `PlaintextDevelopment is not compiled into this build`；这是预期，改用 `Tls`
-  或换 dev-only 包。开关必须与归档能力一致。
-- configure 里 `package : no manifest.json` → 只拷了 `.a`，没拷 `manifest.json`。
-  能跑，但看不出这个库是哪次提交打的。
-- `missing required architecture arm64` → 拷错了平台的包；macOS 交付包只有 arm64，
-  没有 universal。
+- 只交付 macOS arm64；x86_64、Windows、Linux、Android 由各自的打包流程产生。
+- 归档为一次性合并，目标机无需再安装 libsodium / OpenSSL 的静态库。
+- 符号私有化（0.2.2）：归档为单成员预链接对象，仅导出 22 个 ork_* C ABI
+  符号；OpenSSL / libsodium / kcp / fmt 等第三方符号全部局部化，可与宿主自带的
+  BoringSSL / OpenSSL（例如 gRPC）同链而不产生 duplicate symbol。代价是链接时
+  整对象进入下游二进制（无法按需只拉个别成员），且下游不能再引用包内第三方符号。
+- 本包最低系统（minos）上限固定为 26.0：打包器按该值显式 configure，
+  并逐成员回读合并归档的 minos；任一成员缺失或高于该值即拒绝出包（本包实测最大值 26.0）。

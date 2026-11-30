@@ -8,32 +8,32 @@
   "archives": {
     "inputs": [
       {
-        "bytes": 2491816,
-        "members": 20,
+        "bytes": 2496272,
+        "members": 21,
         "name": "ork_static",
         "role": "ork_archive",
-        "sha256": "eb16d8ace6041e3343da2aa085bd4fb1dc6f07d3246faa4604cc2c1db781e3d1"
+        "sha256": "02312c446206e1f6741e49d8b4b9a523e0980f333786b3555b99658f8fbb16c7"
       },
       {
         "bytes": 363864,
         "members": 2,
         "name": "ork_platform",
         "role": "ork_archive",
-        "sha256": "e31e4dfb996e1f1e3eec543a04e712ff0d4eeed5a37475559cd45c54865ecd22"
+        "sha256": "cd6e58e89d268e1453df4b4c6020e6f54ab2d4c6ee82d5df1bfd18d78a47ede0"
       },
       {
         "bytes": 180496,
         "members": 2,
         "name": "fmt",
         "role": "dependency_archive",
-        "sha256": "9538f03740c02bc02c5f27438a248227626e5ad9bdf6854ef176f08b63a68b35"
+        "sha256": "f26bfac4451cf777293e11676d09976ebb5e7eabb39711e2e09570c29996dc45"
       },
       {
         "bytes": 15072,
         "members": 1,
         "name": "kcp",
         "role": "dependency_archive",
-        "sha256": "7ca304f2fa8b7a369c0a39e5542a5b9941d4bd486696ed52b098b5b15dc08b2c"
+        "sha256": "02c776ab1a465074c66a25a562beabbaee60877df5bab952a7e38423704c9d8a"
       },
       {
         "bytes": 511880,
@@ -58,13 +58,13 @@
       }
     ],
     "merged": {
-      "bytes": 9583728,
+      "bytes": 9584048,
       "duplicate_member_names": 0,
       "duplicate_strong_symbols": 0,
       "index_member": "__.SYMDEF SORTED",
       "members": 1,
       "name": "libork_static.a",
-      "sha256": "6fb4d2dc62445d61dfb7ab90b0c55d81f8a2459a1a3c7b8193bb4edcbf1319ca",
+      "sha256": "67d361557a3199d30e13b888c4398cef2c965a3c7df969ab76b85019280b8783",
       "weak_comdat_duplicate_symbols": 649
     }
   },
@@ -90,30 +90,30 @@
     ],
     "layout": "dist/macos",
     "name": "ork-static-sdk",
-    "sdk_id": "ork-static-sdk-0.2.3-darwin-arm64",
-    "version": "0.2.3"
+    "sdk_id": "ork-static-sdk-0.2.4-darwin-arm64",
+    "version": "0.2.4"
   },
   "payload": {
     "files": [
       {
-        "bytes": 5251,
+        "bytes": 5250,
         "path": "README.md",
-        "sha256": "99235b325646fd2be88c1b0e204a5e6ea522f4d4186b13ea351efe681cb4aa08"
+        "sha256": "5bf880022b58ed9debc20fac65e954ed44fe09dadf9464e5050b340793c9cb9e"
       },
       {
-        "bytes": 14102,
+        "bytes": 14101,
         "path": "THIRD-PARTY-NOTICES.md",
-        "sha256": "60d4c228ecb1d1ce45e8d615bbe835b8d3b536ede734c7330158af1cb89a39e3"
+        "sha256": "31f2ab21bc3310e721080d2bc73952d8af495b5f5ccd4cc23c985d91cddbe938"
       },
       {
-        "bytes": 22335,
+        "bytes": 24465,
         "path": "include/ork/sdk/c/ork_abi.h",
-        "sha256": "986de803fdad44aed146225bb911cc2a0385b58d90989d268821065bfd89ec4e"
+        "sha256": "89f93c5b2c2745442a59f4274d081ac0e90c2a482f831ed298a074ab023d3671"
       },
       {
-        "bytes": 18321,
+        "bytes": 20363,
         "path": "include/ork/sdk/c/ork_client_abi.h",
-        "sha256": "c77a9497f67035041b4dd9b9799b350225e2890b6dc066366894e4936cb76068"
+        "sha256": "0a43351574bdab32c6ae233c4186da05203c38bacbbf394ff766d57383871c54"
       },
       {
         "bytes": 2215,
@@ -121,9 +121,9 @@
         "sha256": "70ee39745f0338a6d8c45a9f1cdc34769eb03e2418a21c8b9266ff7c37501424"
       },
       {
-        "bytes": 9583728,
+        "bytes": 9584048,
         "path": "lib/libork_static.a",
-        "sha256": "6fb4d2dc62445d61dfb7ab90b0c55d81f8a2459a1a3c7b8193bb4edcbf1319ca"
+        "sha256": "67d361557a3199d30e13b888c4398cef2c965a3c7df969ab76b85019280b8783"
       }
     ],
     "self_excluded": "manifest.json, SHA256SUMS.txt"
@@ -144,13 +144,13 @@
     "tls_version": "3.6.3"
   },
   "source": {
-    "commit_time": "2026-11-24T18:30:19+08:00",
-    "generated_at": "2026-11-24T10:30:19Z",
-    "git_branch": "feat/ork-0.2.3-tls-everywhere",
-    "git_dirty": false,
-    "git_dirty_entries": 0,
-    "git_sha": "89bf90e54754f772938e4055c17feddb5f496d4a",
-    "git_sha_short": "89bf90e5",
+    "commit_time": "2026-11-30T19:01:45+08:00",
+    "generated_at": "2026-11-30T11:01:45Z",
+    "git_branch": "feat/ork-0.2.4-config-mapping",
+    "git_dirty": true,
+    "git_dirty_entries": 6,
+    "git_sha": "a1b9f03f836cbc47f5af7a5b176750315e057c51",
+    "git_sha_short": "a1b9f03f",
     "stash_entries_untouched": 1
   },
   "symbol_localization": {
@@ -158,8 +158,8 @@
     "enabled": true,
     "exported_prefix": "_ork_",
     "exported_symbol_count": 22,
-    "input_members": 1282,
-    "localized_symbol_count": 15410,
+    "input_members": 1283,
+    "localized_symbol_count": 15412,
     "method": "ld -r -all_load -exported_symbols_list (+ common 符号真实定义)",
     "output_members": 1,
     "rationale": "第三方符号（OpenSSL/libsodium/kcp/fmt 等）不外泄，可与宿主自带 BoringSSL/OpenSSL（如 gRPC）同链；下游按整对象链接"

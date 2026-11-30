@@ -466,4 +466,41 @@ OrkExport uint32_t ork_abi_version(void);
 } /* extern "C" */
 #endif
 
+/* =============================================================================
+ * 编译期版本闸门（0.2.4 新增）
+ *
+ * 动机：0.2.3 起 OrkHostConfig 由 v1（64 B，无 TLS 字段）扩为 v2（96 B，含
+ * bootstrap_security_mode / tls_cert_file / tls_key_file /
+ * tls_handshake_timeout_ms）。用旧头文件编译的宿主会“找不到传私钥的地方”，
+ * 且旧头 + 新库在运行期才报 fail closed，排查成本高。
+ *
+ * 这里把两件事前移到编译期：
+ *   1. ABI 版本低于 2 → #error（旧头文件没有 TLS 字段）
+ *   2. OrkHostConfig 布局不是 96 B → 头文件被改坏或与预期版本不符
+ *
+ * 注意：本闸门只能证明“头文件是 v2”，不能证明“链接的库也是 v2”。库侧版本请
+ * 在运行期自行比对：`ork_abi_version() != ORK_ABI_VERSION` 即错配。
+ * ========================================================================== */
+#if !defined(ORK_ABI_VERSION) || ORK_ABI_VERSION < 2
+#error "Ork SDK too old: ABI v2 required (SDK 0.2.3+). OrkHostConfig has no tls_cert_file/tls_key_file in v1."
+#endif
+
+#if defined(__cplusplus)
+static_assert(sizeof(OrkHostConfig) == 96,
+              "OrkHostConfig must be 96 bytes (ABI v2). Header/library version mismatch?");
+static_assert(offsetof(OrkHostConfig, bootstrap_security_mode) == 64,
+              "OrkHostConfig.bootstrap_security_mode must sit at offset 64 (v1 size). "
+              "Layout forked from the published ABI.");
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(OrkHostConfig) == 96,
+               "OrkHostConfig must be 96 bytes (ABI v2). Header/library version mismatch?");
+_Static_assert(offsetof(OrkHostConfig, bootstrap_security_mode) == 64,
+               "OrkHostConfig.bootstrap_security_mode must sit at offset 64 (v1 size). "
+               "Layout forked from the published ABI.");
+#else
+typedef char ork_host_config_must_be_96_bytes_v2[sizeof(OrkHostConfig) == 96 ? 1 : -1];
+typedef char ork_host_config_tls_mode_must_be_at_64[
+    offsetof(OrkHostConfig, bootstrap_security_mode) == 64 ? 1 : -1];
+#endif
+
 #endif /* ORK_SDK_C_ORK_ABI_H */

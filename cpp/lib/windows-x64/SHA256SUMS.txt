@@ -1,4 +1,4 @@
-# ork_static.lib 不入库：110,220,092 B 超过 GitHub 单文件 100 MB 硬限制。
+# ork_static.lib 不入库：110272342 B 超过 GitHub 单文件 100 MB 硬限制。
 # 从 harmonia_ork/dist/windows/lib/ork_static.lib 复制后按下面这行校验：
-# 84be7264614dfcc2d5fbeb4af959c355adc00b6ff5a1ac2e01c43c5d81fc51c2  ork_static.lib
-3f81de3d9d12bf197a304e284f75bda588c44638ed4ecf0f9289eb1cff951f44  manifest.json
+# da17fb2c3043f8ad00fe2532dcb83d7a1362ec1637e9e8028fbfa6d36067f6b1  ork_static.lib
+35b5f0891d240fb7b412d9bf7f0486d968593a59457fc9660a14a887d2b47df1  manifest.json

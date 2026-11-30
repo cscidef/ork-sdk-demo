@@ -2,8 +2,8 @@
     "schema":  "ork.static-sdk.manifest/1",
     "package":  {
                     "name":  "ork-static-sdk",
-                    "sdk_id":  "ork-static-sdk-0.2.3-windows-x64",
-                    "version":  "0.2.3",
+                    "sdk_id":  "ork-static-sdk-0.2.4-windows-x64",
+                    "version":  "0.2.4",
                     "layout":  "dist/windows",
                     "archive":  "lib/ork_static.lib",
                     "includes":  [
@@ -20,14 +20,14 @@
                      "vcpkg":  "x64-windows-static-md"
                  },
     "source":  {
-                   "git_sha":  "1cfde4f4754fa6d697f6e1a7f84c546a18d0ce05",
-                   "git_sha_short":  "1cfde4f47",
-                   "git_branch":  "feat/ork-0.2.3-tls-everywhere",
+                   "git_sha":  "bca75a9a4fdbfdc44aae95fffad8145749940659",
+                   "git_sha_short":  "bca75a9a4",
+                   "git_branch":  "feat/ork-0.2.4-config-mapping",
                    "git_dirty":  false,
                    "git_dirty_count":  0,
-                   "commit_time":  "2026-11-24T19:45:03+08:00",
-                   "generated_at":  "2026-11-24T11:45:03Z",
-                   "source_date_epoch":  "1795520703",
+                   "commit_time":  "2026-11-30T19:12:54+08:00",
+                   "generated_at":  "2026-11-30T11:12:54Z",
+                   "source_date_epoch":  "1796037174",
                    "stash_entries_untouched":  0
                },
     "build":  {
@@ -42,7 +42,7 @@
                   "pointer_bits":  64,
                   "facts_file":  "ork_static_sdk_buildfacts*.txt",
                   "facts_source":  "source/core/CMakeLists.txt file(GENERATE)",
-                  "parallel_jobs":  4,
+                  "parallel_jobs":  8,
                   "plaintext_bootstrap_option":  "OFF"
               },
     "abi":  {
@@ -61,10 +61,10 @@
                                 "enabled":  true,
                                 "method":  "COFF symbol rename with orkloc_ prefix (scripts/localize_coff_symbols.py --mode rename); definitions and in-package UNDEF refs renamed together, stay External; C++ mangled / compiler builtins / system-CRT-WinAPI imports untouched; common (tentative) symbols renamed AND backed by real zero-initialized definitions emitted at measured size (--emit-common-defs), compiled into an extra archive member",
                                 "exported_prefix":  "ork_",
-                                "localized_symbols":  36978,
+                                "localized_symbols":  37003,
                                 "kept_whitelist":  35,
-                                "skipped_cpp_or_system":  47345,
-                                "objects_processed":  1319,
+                                "skipped_cpp_or_system":  47486,
+                                "objects_processed":  1320,
                                 "common_symbols":  4,
                                 "common_definitions":  [
                                                            {
@@ -93,9 +93,9 @@
     "archives":  {
                      "merged":  {
                                     "name":  "ork_static.lib",
-                                    "sha256":  "84be7264614dfcc2d5fbeb4af959c355adc00b6ff5a1ac2e01c43c5d81fc51c2",
-                                    "bytes":  110220092,
-                                    "members":  1320,
+                                    "sha256":  "da17fb2c3043f8ad00fe2532dcb83d7a1362ec1637e9e8028fbfa6d36067f6b1",
+                                    "bytes":  110272342,
+                                    "members":  1321,
                                     "duplicate_member_names":  0,
                                     "duplicate_strong_symbols":  0
                                 },
@@ -103,28 +103,28 @@
                                     {
                                         "role":  "ork_archive",
                                         "name":  "ork_static",
-                                        "sha256":  "e9228b9bd2f767dd426c9939000d23ac124297ed4c64d4a99aca828f853dd9e8",
-                                        "bytes":  25331206,
-                                        "members":  20
+                                        "sha256":  "766c2dc8d6df1f940b8f0c0a9c82dbf382575f478f7522c4faf87f7efee9e364",
+                                        "bytes":  25382600,
+                                        "members":  21
                                     },
                                     {
                                         "role":  "ork_archive",
                                         "name":  "ork_platform",
-                                        "sha256":  "de4330146c035f3b6ae2a5532c4919f3950ee1299b4897feee50c413222b89b2",
-                                        "bytes":  4067458,
+                                        "sha256":  "36ccd4f4ccfd58ae5c08af7583119f8196b4b7d13dcc16ac0b0ba98d74361197",
+                                        "bytes":  4067888,
                                         "members":  2
                                     },
                                     {
                                         "role":  "dependency_archive",
                                         "name":  "fmt",
-                                        "sha256":  "c86e9ba01bc7adfee3be0e35f5d19eb490c05cb67b4af39a26934ff10874ac6e",
-                                        "bytes":  1405952,
+                                        "sha256":  "59230f4189485a4b18e950ca19c898eef31fb4e32201fd5bb4141d6079df2f24",
+                                        "bytes":  1406382,
                                         "members":  2
                                     },
                                     {
                                         "role":  "dependency_archive",
                                         "name":  "kcp",
-                                        "sha256":  "6539e645132c617cd68f5b93f029f801be6611d415a879f5d5eb6078c938629d",
+                                        "sha256":  "6e52bffe571698b9b3fd4ca26b19039203446e47da5ae76106b442fdf0eeb147",
                                         "bytes":  38074,
                                         "members":  1
                                     },
@@ -213,13 +213,13 @@
                     "files":  [
                                   {
                                       "path":  "include/ork/sdk/c/ork_abi.h",
-                                      "sha256":  "98306dd1e2b5597e44aaf340bcc4e0c6eeaef82435db4d2ad4a5d47e58efeaa9",
-                                      "bytes":  22804
+                                      "sha256":  "f1f8a63d2311701b19760a7272dbc598fb02444772081dd1b4148ebc15c192c0",
+                                      "bytes":  24971
                                   },
                                   {
                                       "path":  "include/ork/sdk/c/ork_client_abi.h",
-                                      "sha256":  "ac0598b1901b2f471e4a68cc4c3784cfe5d1c0d100454a0db0dfa61dc8ad6b6d",
-                                      "bytes":  18653
+                                      "sha256":  "34fffebbca51aeed30b63860b61afc36fe09162bd98dd81b4cb51c777b292c65",
+                                      "bytes":  20728
                                   },
                                   {
                                       "path":  "include/ork/sdk/c/ork_export.h",
@@ -228,17 +228,17 @@
                                   },
                                   {
                                       "path":  "lib/ork_static.lib",
-                                      "sha256":  "84be7264614dfcc2d5fbeb4af959c355adc00b6ff5a1ac2e01c43c5d81fc51c2",
-                                      "bytes":  110220092
+                                      "sha256":  "da17fb2c3043f8ad00fe2532dcb83d7a1362ec1637e9e8028fbfa6d36067f6b1",
+                                      "bytes":  110272342
                                   },
                                   {
                                       "path":  "README.md",
-                                      "sha256":  "3156f688b5fb6362078c482cf63d9e0f212726467eedfa417eb3e689e65c7125",
+                                      "sha256":  "17af4209dc3246747f5885216348d17dae8487ebac024d437862469d196f6d3c",
                                       "bytes":  7229
                                   },
                                   {
                                       "path":  "THIRD-PARTY-NOTICES.md",
-                                      "sha256":  "2ee791e132c0d83bb648d476c4b083a91fd1db46004698884ac8ccf2ab149827",
+                                      "sha256":  "24accac13351672c36c2910310dc10519d5362a6fd6ef7758e1c4eca70f935a5",
                                       "bytes":  12828
                                   }
                               ],
