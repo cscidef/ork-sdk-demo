@@ -22,6 +22,15 @@ if [[ ! -f "$BIN" ]]; then
     exit 1
 fi
 
+# 配置体检：YAML 同一映射内重复键是非法的，但多数解析器静默"取第一个/最后一个"，
+# 结果会随解析器/重排而变。0.2.3 曾因此把 TLS 证书路径变成空串 → fail closed。
+if command -v python3 >/dev/null 2>&1; then
+    if ! python3 "${SCRIPT_DIR}/../scripts/check_yaml_dup_keys.py" --quiet "${SCRIPT_DIR}"/config/*.yaml; then
+        echo "ERROR: 配置文件存在重复键，已拒绝启动（先按上面提示删掉其中一份）。"
+        exit 1
+    fi
+fi
+
 # Check if already running
 if [[ -f "$PID_FILE" ]]; then
     OLD_PID=$(cat "$PID_FILE")
