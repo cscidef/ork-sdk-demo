@@ -1,0 +1,7 @@
+# 0.2.5 / ABI 3 / ork-static-sdk-0.2.5-darwin-arm64-debug
+# 解压或还原后的静态库必须与 manifest.json 的 archives.merged.sha256 一致：
+# fc94ff12936a89b33f6e262d2750d12dd660976a99bb4ff051c264c44e835a14  libork_static.a (14128432 B)
+6093ea87b3a0e7bf23d0baeb7b2753690010783b2d51c12c90a908ae7626e69e  README.md
+4552f3f93073fc0a736bd60cbc68f228efd751e2374683ad49dc1d3bc4f21c14  THIRD-PARTY-NOTICES.md
+fc94ff12936a89b33f6e262d2750d12dd660976a99bb4ff051c264c44e835a14  libork_static.a
+bbadf9058393740313b01c70f7b863838c6b61fa191ed81aceed4912428e00e1  manifest.json

@@ -1,7 +1,7 @@
-3913bd0b5107f57b6f8946b0e72492692d36051d1173d2c72bbf03e479c189d8  ../../include/ork/sdk/c/ork_abi.h
-0a43351574bdab32c6ae233c4186da05203c38bacbbf394ff766d57383871c54  ../../include/ork/sdk/c/ork_client_abi.h
-70ee39745f0338a6d8c45a9f1cdc34769eb03e2418a21c8b9266ff7c37501424  ../../include/ork/sdk/c/ork_export.h
-792637f9275fc16ade23611cadf7a02edf501cdbf54881f26368adabc8d98c73  libork_static.a
-23ca665f81e4162cc5f2bcc1750aae4e42da57627c5de7457a3dc4734fe2b801  manifest.json
+# 0.2.5 / ABI 3 / ork-static-sdk-0.2.5-darwin-arm64
+# 解压或还原后的静态库必须与 manifest.json 的 archives.merged.sha256 一致：
+# 792637f9275fc16ade23611cadf7a02edf501cdbf54881f26368adabc8d98c73  libork_static.a (9584144 B)
 118271528aa2af623cdbfc85793715adc2c20f9c0ff2e4450d0926a297ef8dda  README.md
 4552f3f93073fc0a736bd60cbc68f228efd751e2374683ad49dc1d3bc4f21c14  THIRD-PARTY-NOTICES.md
+792637f9275fc16ade23611cadf7a02edf501cdbf54881f26368adabc8d98c73  libork_static.a
+23ca665f81e4162cc5f2bcc1750aae4e42da57627c5de7457a3dc4734fe2b801  manifest.json

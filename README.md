@@ -83,8 +83,11 @@ packaged self-contained so it runs on a clean machine with no Homebrew or SDK in
 | **Windows x64** | 🚧 Planned | ✅ Ready\* | ✅ Available (dev package) |
 
 Go and .NET bindings are not published here — this repository ships the Python and C/C++
-surfaces only. The Unity C# runtime lives in the Ork main repository
-(`harmonia_ork/unity/com.fai-link.ork/`, UPM `com.fai-link.ork` v0.3.0).
+surfaces only. The Unity C# runtime lives in `harmonia_ork/unity/com.fai-link.ork/`;
+its current UPM package `com.fai-link.ork` **0.3.5** (C ABI 3) is also mirrored here
+under [`unity/`](unity/) (formal `Tls` + debug `PlaintextDev` tarballs).
+
+中文快速下载说明见 [`README-CN.md`](README-CN.md)。
 
 \* The **client** code is fully cross-platform. Running it on Linux/Windows only needs a
 server binary for that platform — drop it into `server/linux-x64/` or `server/windows-x64/`
@@ -92,24 +95,32 @@ server binary for that platform — drop it into `server/linux-x64/` or `server/
 [`server/linux-x64/README.md`](server/linux-x64/README.md) and
 [`server/windows-x64/README.md`](server/windows-x64/README.md).
 
-The Windows C/C++ payload is the **0.2.3 formal package**
-(`ork-static-sdk-0.2.3-windows-x64`, `plaintext_bootstrap_compiled=false`,
-`bootstrap_tls=enabled`, ABI 2). Its `ork_static.lib` is **not tracked here**: 110 MB
-exceeds GitHub's 100 MB per-file limit, so it would block every clone. Only
-`manifest.json` + `SHA256SUMS.txt` + `README.md` are committed, which is enough to read
-the capabilities and source commit offline. Fetch the archive from `harmonia_ork` first:
+**Current delivery payload: native `0.2.5`, C ABI `3`, TLS ON / plaintext OFF.**
+All four C/C++ static packages are committed here, Release and Debug for both platforms:
+
+| Directory | Configuration | Library | SHA256 (first 12) |
+|---|---|---|---|
+| `cpp/lib/macos-arm64/` | macOS arm64 Release | `libork_static.a` | `792637f9275f` |
+| `cpp/lib/macos-arm64-debug/` | macOS arm64 Debug | `libork_static.a` | `fc94ff12936a` |
+| `cpp/lib/windows-x64/` | Windows x64 Release `/MD` | `ork_static.lib` (via `.gz`) | `9d99e7c88bad` |
+| `cpp/lib/windows-x64-debug/` | Windows x64 Debug `/MDd` | `ork_static.lib` (via `.gz`) | `6ac599721331` |
+
+Windows `ork_static.lib` is 109 MB / 136 MB, above GitHub's 100 MB per-file limit, so it
+is committed as `ork_static.lib.gz` (28 MB / 30 MB). After cloning, run the one-shot
+restore + verify script (extracts the Windows libraries and checks every payload against
+its `manifest.json` `archives.merged.sha256` and `SHA256SUMS.txt`):
 
 ```bash
-ORK_REPO=/path/to/harmonia_ork bash scripts/fetch_windows_payload.sh
+bash scripts/install_libs.sh                        # macOS / Linux / Git Bash
+powershell -ExecutionPolicy Bypass -File scripts/install_libs.ps1   # Windows
 ```
 
-The script copies `dist/windows/lib/ork_static.lib` + `manifest.json` and verifies the
-archive against `manifest.json`'s `archives.merged.sha256`. ADR-0002 added the v2 Host
-TLS fields, so the formal package can start a TLS server once a certificate/key pair is
-supplied, and the demo picks the bootstrap mode from `manifest.json` automatically. The
-0.2.0 dev payload's Windows 11 + MSVC 19.44 run (`ctest` 3/3, five demos) is historical —
-the refreshed formal payload has **not** been re-run on Windows yet. Details and hashes:
-[`cpp/lib/windows-x64/README.md`](cpp/lib/windows-x64/README.md).
+`cpp/include/ork/sdk/c/` carries the three C ABI headers (`ORK_ABI_VERSION = 3`);
+`unity/` carries the UPM `0.3.5` formal (`Tls`) and `0.3.5-debug.1` (`PlaintextDev`)
+tarballs. The old `0.2.3` / `0.2.4` (ABI 1 / 2) payloads are historical — do not mix
+their headers or libraries with ABI 3. Details and hashes:
+[`cpp/lib/windows-x64/README.md`](cpp/lib/windows-x64/README.md) and
+[`README-CN.md`](README-CN.md).
 
 `cpp/cmake/FindOrk.cmake` probes the **merged delivery archive** first
 (`libork_static.a` / `ork_static.lib`). It also adds `ORK_STATIC` to the
@@ -197,10 +208,12 @@ ork-sdk-demo/
 │
 ├── cpp/                       C client suite — 5 demos, 3 CTest binaries
 │   ├── include/ork/sdk/c/       the only public headers: ork_abi.h / ork_client_abi.h / ork_export.h
-│   ├── lib/macos-arm64/         delivery payload: libork_static.a + manifest.json + SHA256SUMS.txt + README.md
-│   ├── lib/windows-x64/         delivery payload: manifest.json + SHA256SUMS.txt + README.md
-│   │                            (0.2.3 formal package; ork_static.lib 不入库，用
-│   │                             scripts/fetch_windows_payload.sh 从 harmonia_ork 取)
+│   ├── include/SHA256SUMS.txt   header hashes
+│   ├── lib/macos-arm64/         0.2.5 / ABI 3 Release: libork_static.a + manifest + SHA256SUMS
+│   ├── lib/macos-arm64-debug/   0.2.5 / ABI 3 Debug:   libork_static.a + manifest + SHA256SUMS
+│   ├── lib/windows-x64/         0.2.5 / ABI 3 Release: ork_static.lib.gz + manifest + SHA256SUMS
+│   ├── lib/windows-x64-debug/   0.2.5 / ABI 3 Debug:   ork_static.lib.gz + manifest + SHA256SUMS
+│   ├── ../unity/                UPM 0.3.5 formal (Tls) + 0.3.5-debug.1 (PlaintextDev)
 │   ├── thirdparty/include/      vendored header-only deps (asio, fmt, spdlog, ikcp, …)
 │   ├── cmake/FindOrk.cmake      assembles the payload into the Ork::Core imported target
 │   ├── demos/01,02,05,06,07/    each with main.c + CMakeLists.txt + README.md
@@ -289,7 +302,7 @@ cd cpp && cmake -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build -j4 && 
 
 ## Building From Source
 
-The demo server and the `cpp/lib/` delivery payload (`libork_static.a` + `manifest.json`) are
+The demo server and the `cpp/lib/` delivery payload (`libork_static.a` / `ork_static.lib` + `manifest.json`) are
 **built artifacts** produced from the Ork engine repository. To rebuild them:
 
 ```bash
@@ -349,9 +362,12 @@ Also worth reading before you integrate:
   `bootstrap_security_mode` / `tls_cert_file` / `tls_key_file`; leaving the mode at 0 means
   TLS 1.3, and a missing certificate/key fails closed. The demo picks the mode from the
   payload's `manifest.json` (or `ORK_BOOTSTRAP=tls|plaintext`), with Host and Client using
-  the same source. `cpp/lib/<triplet>/` now holds the **0.2.3 formal payloads**
+  the   same source. `cpp/lib/<triplet>/` now holds the **0.2.5 / ABI 3 formal and debug payloads**
   (TLS ON, plaintext OFF); plaintext loopback demos require a separately built dev-only
   package (`--allow-plaintext-bootstrap` / `-AllowPlaintextBootstrap`).
+- **ABI v3 adds `OrkDisconnect_ConnectFailed = 8`** (distinguishes initial connect
+  failure from disconnect after connect) and widens `OrkStats.disconnects_by_reason`
+  to 9 slots; enum values 0–7 are unchanged.
 - Full caveats and the log-routing table:
   [`cpp/README.md`](cpp/README.md) → *Known Limitations*.
 

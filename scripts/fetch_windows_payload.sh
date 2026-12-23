@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# 把 harmonia_ork 的 0.2.3 Windows 正式包载荷同步到本仓 cpp/lib/windows-x64。
+# 可选：从本地 harmonia_ork 的 dist/windows 同步 0.2.5 / ABI 3 Windows 正式包到 cpp/lib/windows-x64。
+# 常规使用不需要本脚本：四个 0.2.5 / ABI 3 静态库已随本仓提供（Windows 以 .gz 压缩入库），
+# clone 后执行 bash scripts/install_libs.sh（或 install_libs.ps1）解压并校验即可。
 #
 # 用法：
 #   ORK_REPO=/path/to/harmonia_ork bash scripts/fetch_windows_payload.sh
 #   bash scripts/fetch_windows_payload.sh /path/to/harmonia_ork
 #
-# 为什么需要它：ork_static.lib 有 110 MB，超过 GitHub 单文件 100 MB 限制，不入库。
 # 脚本复制 lib + manifest.json，并按 manifest 里的 archives.merged.sha256 校验。
 set -euo pipefail
 

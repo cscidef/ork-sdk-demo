@@ -15,10 +15,14 @@ cpp/build-*/
 *.a
 !cpp/lib/**/*.a
 
-# Windows payload: 110 MB 静态库超过 GitHub 单文件 100 MB 硬限制，不入库。
-# 用 scripts/fetch_windows_payload.sh 从 harmonia_ork 的 dist/windows 同步，
-# 说明见 cpp/lib/windows-x64/README.md。
-cpp/lib/windows-x64/ork_static.lib
+# Windows payload: 109 MB / 136 MB 原始 .lib 超过 GitHub 单文件 100 MB 硬限制，不入库原始文件。
+# 已以 ork_static.lib.gz 压缩入库（28 MB / 30 MB）；clone 后运行
+#   bash scripts/install_libs.sh        (macOS / Linux / Git Bash)
+#   powershell -File scripts/install_libs.ps1   (Windows)
+# 解压还原为 ork_static.lib 并按 manifest.json 校验 SHA256。
+cpp/lib/windows-x64*/ork_static.lib
+!cpp/lib/**/*.gz
+!unity/*.tgz
 
 # IDE
 .vscode/

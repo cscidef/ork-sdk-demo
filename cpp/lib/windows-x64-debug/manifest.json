@@ -1,0 +1,232 @@
+{
+    "schema":  "ork.static-sdk.manifest/1",
+    "package":  {
+                    "name":  "ork-static-sdk",
+                    "sdk_id":  "ork-static-sdk-0.2.5-windows-x64-debug",
+                    "version":  "0.2.5",
+                    "layout":  "dist/windows-debug",
+                    "archive":  "lib/ork_static.lib",
+                    "includes":  [
+                                     "include/ork/sdk/c/ork_abi.h",
+                                     "include/ork/sdk/c/ork_client_abi.h",
+                                     "include/ork/sdk/c/ork_export.h"
+                                 ]
+                },
+    "platform":  {
+                     "os":  "windows",
+                     "arch":  "x86_64",
+                     "toolset":  "msvc",
+                     "crt":  "dynamic (/MDd)",
+                     "vcpkg":  "x64-windows-static-md"
+                 },
+    "source":  {
+                   "git_sha":  "7c227b7d2c02495c1b478d1a5734c902c05445a5",
+                   "git_sha_short":  "7c227b7d2",
+                   "git_branch":  "feat/ork-0.2.4-config-mapping",
+                   "git_dirty":  true,
+                   "git_dirty_count":  14,
+                   "commit_time":  "2026-12-22T23:42:05+08:00",
+                   "generated_at":  "2026-12-22T15:42:05Z",
+                   "source_date_epoch":  "1797954125",
+                   "stash_entries_untouched":  0
+               },
+    "build":  {
+                  "configuration":  "Debug",
+                  "generator":  "Visual Studio 17 2022",
+                  "build_dir":  "build/package-windows",
+                  "cmake":  "cmake version 4.1.2",
+                  "compiler":  "用于 x64 的 Microsoft (R) C/C++ 优化编译器 19.44.35217 版",
+                  "windows_sdk":  "10.0.26300",
+                  "msvc_runtime":  "MultiThreadedDebugDLL",
+                  "pointer_size":  8,
+                  "pointer_bits":  64,
+                  "facts_file":  "ork_static_sdk_buildfacts*.txt",
+                  "facts_source":  "source/core/CMakeLists.txt file(GENERATE)",
+                  "parallel_jobs":  4,
+                  "plaintext_bootstrap_option":  "OFF"
+              },
+    "abi":  {
+                "version":  3,
+                "header_declarations":  22,
+                "functions_in_archive":  22,
+                "missing_in_archive":  0,
+                "extended":  false
+            },
+    "security":  {
+                     "bootstrap_tls":  "enabled",
+                     "plaintext_bootstrap_compiled":  false,
+                     "claim":  "Records build/link facts only; no TLS audit, no production-ready claim."
+                 },
+    "symbol_localization":  {
+                                "enabled":  true,
+                                "method":  "COFF symbol rename with orkloc_ prefix (scripts/localize_coff_symbols.py --mode rename); definitions and in-package UNDEF refs renamed together, stay External; C++ mangled / compiler builtins / system-CRT-WinAPI imports untouched; common (tentative) symbols renamed AND backed by real zero-initialized definitions emitted at measured size (--emit-common-defs), compiled into an extra archive member",
+                                "exported_prefix":  "ork_",
+                                "localized_symbols":  35731,
+                                "kept_whitelist":  34,
+                                "skipped_cpp_or_system":  50763,
+                                "objects_processed":  1277,
+                                "common_symbols":  3,
+                                "common_definitions":  [
+                                                           {
+                                                               "original":  "OPENSSL_ia32cap_P",
+                                                               "localized":  "orkloc_OPENSSL_ia32cap_P",
+                                                               "bytes":  40
+                                                           },
+                                                           {
+                                                               "original":  "bio_lookup_lock",
+                                                               "localized":  "orkloc_bio_lookup_lock",
+                                                               "bytes":  8
+                                                           },
+                                                           {
+                                                               "original":  "bio_type_count",
+                                                               "localized":  "orkloc_bio_type_count",
+                                                               "bytes":  4
+                                                           }
+                                                       ],
+                                "rationale":  "Third-party symbols (OpenSSL/libsodium/kcp/fmt) renamed to orkloc_* so they no longer collide by name with host BoringSSL/OpenSSL (gRPC); co-link without LNK2005. Renaming alone is NOT sufficient for common (tentative) symbols: they carry no storage, so the archive would either fail to link downstream (LNK2019) or silently share the host definition. Real definitions are emitted at measured size so the archive is self-contained."
+                            },
+    "archives":  {
+                     "merged":  {
+                                    "name":  "ork_static.lib",
+                                    "sha256":  "6ac599721331bf1ed04d105a6a90388dda8cffcf507b12bc2af7cf0bee8abae9",
+                                    "bytes":  135912740,
+                                    "members":  1278,
+                                    "duplicate_member_names":  0,
+                                    "duplicate_strong_symbols":  0
+                                },
+                     "inputs":  [
+                                    {
+                                        "role":  "ork_archive",
+                                        "name":  "ork_static",
+                                        "sha256":  "92ae90f779d590ed9b7baf50ce3a318f1e979b2a4bc1af55dbaa5137271fbbe9",
+                                        "bytes":  53648962,
+                                        "members":  21
+                                    },
+                                    {
+                                        "role":  "ork_archive",
+                                        "name":  "ork_platform",
+                                        "sha256":  "9aa9ffbc5199a2952aad36d57363ec65533eb67f3d5e11bf6532f96f3f77d94d",
+                                        "bytes":  8243704,
+                                        "members":  2
+                                    },
+                                    {
+                                        "role":  "dependency_archive",
+                                        "name":  "fmt",
+                                        "sha256":  "870bf37500b0aed2ca43a5dda0286f14b982f2a42c569642ffe5941bf09380d8",
+                                        "bytes":  2869322,
+                                        "members":  2
+                                    },
+                                    {
+                                        "role":  "dependency_archive",
+                                        "name":  "kcp",
+                                        "sha256":  "ff7c9caffee7163904013212c745bf0fd8e81cd15559f978f4f3b27a04249130",
+                                        "bytes":  63116,
+                                        "members":  1
+                                    },
+                                    {
+                                        "role":  "dependency_archive",
+                                        "name":  "libsodium",
+                                        "sha256":  "03e7b6e1fbcefd2e0d8ec06e08f17e806f5ca421cc5a97df8a32cf5941f4a4e0",
+                                        "bytes":  4222930,
+                                        "members":  142
+                                    },
+                                    {
+                                        "role":  "dependency_archive",
+                                        "name":  "openssl_ssl",
+                                        "sha256":  "633cfc59c658a5f9f077669b8c7b5d3a0fc10770808c683757690823c8ed8259",
+                                        "bytes":  12556814,
+                                        "members":  97
+                                    },
+                                    {
+                                        "role":  "dependency_archive",
+                                        "name":  "openssl_crypto",
+                                        "sha256":  "b31ac133dd94a2f15a32ad719fdad21d977954aeda00df6189d2867978949d29",
+                                        "bytes":  53247272,
+                                        "members":  1012
+                                    }
+                                ]
+                 },
+    "system":  {
+                   "link_libs":  [
+                                     "user32.lib",
+                                     "crypt32.lib"
+                                 ],
+                   "runtime_dlls":  [
+                                        "ADVAPI32.dll",
+                                        "CRYPT32.dll",
+                                        "KERNEL32.dll",
+                                        "MSVCP140D.dll",
+                                        "MSWSOCK.dll",
+                                        "ucrtbased.dll",
+                                        "USER32.dll",
+                                        "VCRUNTIME140_1D.dll",
+                                        "VCRUNTIME140D.dll",
+                                        "WS2_32.dll"
+                                    ],
+                   "probe":  "link /WHOLEARCHIVE greedy lib removal (minimal set) + dumpbin /DEPENDENTS readback",
+                   "forbidden_runtime_dlls_found":  0
+               },
+    "verification":  {
+                         "contract_check":  "pass",
+                         "member_accounting":  "pass",
+                         "machine_x64":  "pass",
+                         "crt_md":  "pass",
+                         "abi_closure":  "pass",
+                         "abi_parity":  "pass",
+                         "ork_static_semantics":  "pass",
+                         "wholearchive_link":  "pass",
+                         "blackbox_consumer":  "pass",
+                         "blackbox_caps_tls":  "on",
+                         "blackbox_caps_plaintext":  "off",
+                         "blackbox_client_tls":  "created",
+                         "blackbox_client_tls_explicit":  "created",
+                         "blackbox_client_plaintext":  "rejected",
+                         "blackbox_abi_version":  "3",
+                         "blackbox_host_state":  "fail_closed",
+                         "blackbox_host_state_expected":  "fail_closed",
+                         "blackbox_host_v1":  "fail_closed",
+                         "blackbox_host_tls_nocert":  "fail_closed",
+                         "blackbox_host_pad_nonzero":  "fail_closed",
+                         "blackbox_bad_struct_size_rejected":  "yes",
+                         "blackbox_summary":  "abi_version=3 caps_tls=on caps_plaintext=off host=fail_closed host_v1=fail_closed host_tls_nocert=fail_closed host_pad_nonzero=fail_closed client_tls=created client_tls_explicit=created client_plaintext=rejected bad_struct_size_rejected=yes result=PASS",
+                         "no_ork_dll_runtime":  "pass",
+                         "dist_readback":  "pass",
+                         "reproducible_bytes":  "not-claimed"
+                     },
+    "linker":  "lib.exe /EXTRACT:\u003cexact member id as printed by /LIST\u003e /OUT:\u003cgenerated bare name\u003e (one member per call, count checked) -\u003e a\u003carchive#\u003e-\u003cseq\u003e-\u003chash10\u003e-\u003cleaf\u003e.obj rename -\u003e COFF symbol localization (rename to orkloc_* only symbols defined inside the package, keep ork_*/_fltused and C++/builtin/system imports, defs+UNDEF refs renamed together) -\u003e lib.exe with a bare-name response file under cwd=repack dir and an explicit absolute /OUT (member ids = planned bare names, index rebuilt by lib)",
+    "payload":  {
+                    "files":  [
+                                  {
+                                      "path":  "include/ork/sdk/c/ork_abi.h",
+                                      "sha256":  "418bcc75163b73f4360173aada85730d533d40fa734748b92408aa324fe88087",
+                                      "bytes":  25796
+                                  },
+                                  {
+                                      "path":  "include/ork/sdk/c/ork_client_abi.h",
+                                      "sha256":  "34fffebbca51aeed30b63860b61afc36fe09162bd98dd81b4cb51c777b292c65",
+                                      "bytes":  20728
+                                  },
+                                  {
+                                      "path":  "include/ork/sdk/c/ork_export.h",
+                                      "sha256":  "e05673b3e45ef1b1a836a21e8773102bae616ff2ca2765df4bef5327fd6c5bb2",
+                                      "bytes":  2264
+                                  },
+                                  {
+                                      "path":  "lib/ork_static.lib",
+                                      "sha256":  "6ac599721331bf1ed04d105a6a90388dda8cffcf507b12bc2af7cf0bee8abae9",
+                                      "bytes":  135912740
+                                  },
+                                  {
+                                      "path":  "README.md",
+                                      "sha256":  "fc461c9ade60747a7639e5a5334b84fa5453965e0bcae7ebbc9551c9ca49a305",
+                                      "bytes":  7047
+                                  },
+                                  {
+                                      "path":  "THIRD-PARTY-NOTICES.md",
+                                      "sha256":  "ea62f48554f375d2545c67cdf885d4009cc7cb63e1cbfff10674272929277398",
+                                      "bytes":  2475
+                                  }
+                              ],
+                    "self_excluded":  "manifest.json, SHA256SUMS.txt"
+                }
+}

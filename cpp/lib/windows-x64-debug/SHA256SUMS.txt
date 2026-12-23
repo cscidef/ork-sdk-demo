@@ -1,0 +1,7 @@
+# 0.2.5 / ABI 3 / ork-static-sdk-0.2.5-windows-x64-debug
+# 解压或还原后的静态库必须与 manifest.json 的 archives.merged.sha256 一致：
+# 6ac599721331bf1ed04d105a6a90388dda8cffcf507b12bc2af7cf0bee8abae9  ork_static.lib (135912740 B)
+fc461c9ade60747a7639e5a5334b84fa5453965e0bcae7ebbc9551c9ca49a305  README.md
+ea62f48554f375d2545c67cdf885d4009cc7cb63e1cbfff10674272929277398  THIRD-PARTY-NOTICES.md
+88071874ecf7ad143e38c1d127a581786f7a761e1fdf2f82f9113b9658462d20  manifest.json
+a5f0e7f3b4e44a18d7daf28a68fc79309e20e47be824dcfa856f98cef76effaf  ork_static.lib.gz

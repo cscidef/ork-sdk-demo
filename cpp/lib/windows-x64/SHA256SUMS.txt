@@ -1,9 +1,7 @@
-# ork_static.lib 不入库：109553740 B 超过 GitHub 单文件 100 MB 硬限制。
-# 从 harmonia_ork/dist/windows/lib/ork_static.lib 复制后按下面这行校验：
-# 9d99e7c88bad9ea038e805243233ed816866f9709c0fe6f1184cdcb3f6453d07  ork_static.lib
-3913bd0b5107f57b6f8946b0e72492692d36051d1173d2c72bbf03e479c189d8  ../../include/ork/sdk/c/ork_abi.h
-0a43351574bdab32c6ae233c4186da05203c38bacbbf394ff766d57383871c54  ../../include/ork/sdk/c/ork_client_abi.h
-70ee39745f0338a6d8c45a9f1cdc34769eb03e2418a21c8b9266ff7c37501424  ../../include/ork/sdk/c/ork_export.h
-56fa08a3df7f9fb7dd3bd8142de821fd1833d280ab832450905ee670fa55a4f0  manifest.json
+# 0.2.5 / ABI 3 / ork-static-sdk-0.2.5-windows-x64
+# 解压或还原后的静态库必须与 manifest.json 的 archives.merged.sha256 一致：
+# 9d99e7c88bad9ea038e805243233ed816866f9709c0fe6f1184cdcb3f6453d07  ork_static.lib (109553740 B)
 f27a92e428eb4f9c2ad1247386479a70da31cb3b75cdaddaefcf48a1f5d03759  README.md
 ea62f48554f375d2545c67cdf885d4009cc7cb63e1cbfff10674272929277398  THIRD-PARTY-NOTICES.md
+56fa08a3df7f9fb7dd3bd8142de821fd1833d280ab832450905ee670fa55a4f0  manifest.json
+81e437dc0d4aabcf8881c9abb3ec3629767d10397b88712b7329d1c732d4c8cf  ork_static.lib.gz
