@@ -2,7 +2,7 @@
 
 单一静态库 + 三份 C ABI 头，供 C / C++ / C#（P/Invoke）宿主直接链接；运行期不依赖 ork.dll。
 
-包 ID：ork-static-sdk-0.2.4-windows-x64
+包 ID：ork-static-sdk-0.2.5-windows-x64
 
 ## 包内容
 
@@ -71,11 +71,11 @@ LNK2038（RuntimeLibrary 不匹配），请统一为 /MD。
 | 编译器 | 用于 x64 的 Microsoft (R) C/C++ 优化编译器 19.44.35217 版 |
 | CRT | /MD（第三方静态库 + 动态运行库） |
 | 黑盒 CRT 契约 | cl /MD 编译后 dumpbin /DIRECTIVES 实测 DEFAULTLIB:MSVCRT（无 LIBCMT / MSVCRTD / MSVCPRTD） |
-| ABI 版本 | 2（头声明 22 个 C 函数，归档定义 22 个，缺失 0） |
+| ABI 版本 | 3（头声明 22 个 C 函数，归档定义 22 个，缺失 0） |
 | TLS 通道 | enabled |
 | 明文开发模式 | 未编入（ORK_ALLOW_PLAINTEXT_BOOTSTRAP=OFF） |
-| 归档 | lib\ork_static.lib，1321 成员 / 110272342 B / sha256=da17fb2c3043f8ad00fe2532dcb83d7a1362ec1637e9e8028fbfa6d36067f6b1 |
-| 源 | feat/ork-0.2.4-config-mapping@bca75a9a4fdbfdc44aae95fffad8145749940659（dirty=false） |
+| 归档 | lib\ork_static.lib，1278 成员 / 109553740 B / sha256=9d99e7c88bad9ea038e805243233ed816866f9709c0fe6f1184cdcb3f6453d07 |
+| 源 | feat/ork-0.2.4-config-mapping@7c227b7d2c02495c1b478d1a5734c902c05445a5（dirty=true） |
 
 ## 安全行为（Host 与 Client 两面不同，请分别接入）
 

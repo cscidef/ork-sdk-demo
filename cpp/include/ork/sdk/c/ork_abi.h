@@ -46,7 +46,7 @@ extern "C" {
  * 约定是否匹配），不是 TLS 能力探针：TLS 是否编入以包能力清单（manifest）
  * 与黑盒实测为准，同一 ABI 版本不承诺所有平台能力相同（ADR-0002 §1.3）。
  */
-#define ORK_ABI_VERSION 2u
+#define ORK_ABI_VERSION 3u
 
 /* ========================================================================== */
 /* 枚举 —— 对外稳定 ABI（数值由本头文件权威定义，勿与内部 C++ 枚举混淆）    */
@@ -126,6 +126,11 @@ typedef enum OrkChannel
  * 内部 CryptoFailed 归并到 OrkDisconnect_ProtocolError；
  * OrkDisconnect_Internal / MaxConnections / Unknown 无内部对应，
  * 主动断开时统一映射为内部 Kicked（宿主发起）。
+ *
+ * OrkDisconnect_ConnectFailed（8，ABI v3 追加）：初次连接失败专用值——
+ * TCP/TLS/Bootstrap/UDP 握手/整体超时未走完、连接从未就绪时由客户端上报；
+ * 连上之后断开仍走上面的细分原因。调用方仅凭 reason 即可区分这两种阶段，
+ * 无需在 user 里自行记录 on_connected 标志。仅追加在末尾，0-7 数值不变。
  */
 typedef enum OrkDisconnectReason
 {
@@ -136,7 +141,8 @@ typedef enum OrkDisconnectReason
     OrkDisconnect_Internal         = 4,
     OrkDisconnect_BootstrapTimeout = 5,
     OrkDisconnect_MaxConnections   = 6,
-    OrkDisconnect_Unknown          = 7
+    OrkDisconnect_Unknown          = 7,
+    OrkDisconnect_ConnectFailed    = 8
 } OrkDisconnectReason;
 
 /**
@@ -289,8 +295,8 @@ typedef struct OrkConnectionInfo
  * ork_host_get_stats() 返回该缓存（最多约 1s 陈旧）。active_connections
  * 额外以注册表实时值刷新。各字段独立采样，非事务一致。
  *
- * disconnects_by_reason 按 OrkDisconnectReason 枚举索引（8 槽）；
- * 内部 6 值经映射归并写入（CryptoFailed→ProtocolError 槽）。
+ * disconnects_by_reason 按 OrkDisconnectReason 枚举索引（9 槽，ABI v3 起
+ * 含 ConnectFailed）；内部 7 值经映射归并写入（CryptoFailed→ProtocolError 槽）。
  */
 typedef struct OrkStats
 {
@@ -307,7 +313,7 @@ typedef struct OrkStats
     uint64_t inbound_queue_high_water;
     uint64_t outbound_queue_high_water;
     uint32_t active_connections;
-    uint32_t disconnects_by_reason[8];  ///< 按 OrkDisconnectReason 索引
+    uint32_t disconnects_by_reason[9];  ///< 按 OrkDisconnectReason 索引（含 ConnectFailed）
     /* KCP 聚合 */
     uint32_t kcp_waitsnd_sum;
     uint32_t kcp_srtt_avg_ms;
@@ -455,7 +461,7 @@ OrkExport const char* ork_last_error(void);
 /* ---- ABI 版本 ---- */
 
 /**
- * @brief 返回 ABI 版本号（= ORK_ABI_VERSION，当前为 2）。
+ * @brief 返回 ABI 版本号（= ORK_ABI_VERSION，当前为 3）。
  *
  * 接口兼容性探针（config 布局 / 调用约定），非 TLS 能力探针；
  * TLS 能力以包能力清单与黑盒实测为准（ADR-0002 §1.3）。
@@ -474,15 +480,19 @@ OrkExport uint32_t ork_abi_version(void);
  * tls_handshake_timeout_ms）。用旧头文件编译的宿主会“找不到传私钥的地方”，
  * 且旧头 + 新库在运行期才报 fail closed，排查成本高。
  *
+ * ABI v3：追加 OrkDisconnect_ConnectFailed(8) 以区分「初次连接失败」
+ * 与「连上后断开」，并把 OrkStats.disconnects_by_reason 扩为 9 槽。旧 v2 头
+ * 没有该枚举值与第 9 槽，与 v3 库混用会读到错位统计 → 同样前移到编译期拦截。
+ *
  * 这里把两件事前移到编译期：
- *   1. ABI 版本低于 2 → #error（旧头文件没有 TLS 字段）
+ *   1. ABI 版本低于 3 → #error（旧头文件没有 ConnectFailed / 9 槽统计）
  *   2. OrkHostConfig 布局不是 96 B → 头文件被改坏或与预期版本不符
  *
- * 注意：本闸门只能证明“头文件是 v2”，不能证明“链接的库也是 v2”。库侧版本请
+ * 注意：本闸门只能证明"头文件是 v3"，不能证明"链接的库也是 v3"。库侧版本请
  * 在运行期自行比对：`ork_abi_version() != ORK_ABI_VERSION` 即错配。
  * ========================================================================== */
-#if !defined(ORK_ABI_VERSION) || ORK_ABI_VERSION < 2
-#error "Ork SDK too old: ABI v2 required (SDK 0.2.3+). OrkHostConfig has no tls_cert_file/tls_key_file in v1."
+#if !defined(ORK_ABI_VERSION) || ORK_ABI_VERSION < 3
+#error "Ork SDK too old: ABI v3 required. Older headers lack OrkDisconnect_ConnectFailed(8) and the 9-slot disconnects_by_reason array."
 #endif
 
 #if defined(__cplusplus)

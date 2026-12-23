@@ -1,7 +1,7 @@
 # Ork 完整静态 SDK（macOS arm64）
 
 单一静态归档 + 三份 C ABI 头，供 C / C++ / C#（P/Invoke）宿主直接链接。
-包 ID：ork-static-sdk-0.2.4-darwin-arm64
+包 ID：ork-static-sdk-0.2.5-darwin-arm64
 
 ## 包内容
 
@@ -37,11 +37,11 @@
 | 平台 | darwin / arm64（单架构，非 universal） |
 | 最低 macOS | 26.0（各成员 minos 最大值；分布 26.0:1） |
 | 构建类型 | Release（CMake generator: Unix Makefiles；Debug 为调试构建配置，TLS ON、明文 OFF 与 Release 相同） |
-| 编译器 | clang version 21.0.0 (clang-2100.4.1.1) |
-| ABI 版本 | 2（归档内已定义的 ork_* C 函数 22 个） |
+| 编译器 | clang version 21.0.0 (clang-2100.5.3.3) |
+| ABI 版本 | 3（归档内已定义的 ork_* C 函数 22 个） |
 | Bootstrap 通道 | enabled（OpenSSL 3.6.3 静态合并） |
 | 明文开发模式 | 未编入（ORK_ALLOW_PLAINTEXT_BOOTSTRAP=OFF） |
-| 源 | feat/ork-0.2.4-config-mapping@a1b9f03f836cbc47f5af7a5b176750315e057c51（dirty=true） |
+| 源 | feat/ork-0.2.4-config-mapping@263877ab57fbffc80817a67595f54e0223b72b16（dirty=true） |
 
 ## 安全行为（Host 与 Client 两面不同，请分别接入）
 

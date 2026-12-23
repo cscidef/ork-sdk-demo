@@ -3,16 +3,16 @@
     "function_count": 22,
     "header_declarations": 22,
     "missing_in_archive": 0,
-    "version": 2
+    "version": 3
   },
   "archives": {
     "inputs": [
       {
-        "bytes": 2496272,
+        "bytes": 2496480,
         "members": 21,
         "name": "ork_static",
         "role": "ork_archive",
-        "sha256": "02312c446206e1f6741e49d8b4b9a523e0980f333786b3555b99658f8fbb16c7"
+        "sha256": "10ac2049a35454cd6cd4ef15556ec053e72cb590617786b7bbf846f7da1afbd1"
       },
       {
         "bytes": 363864,
@@ -58,20 +58,20 @@
       }
     ],
     "merged": {
-      "bytes": 9584048,
+      "bytes": 9584144,
       "duplicate_member_names": 0,
       "duplicate_strong_symbols": 0,
       "index_member": "__.SYMDEF SORTED",
       "members": 1,
       "name": "libork_static.a",
-      "sha256": "67d361557a3199d30e13b888c4398cef2c965a3c7df969ab76b85019280b8783",
+      "sha256": "792637f9275fc16ade23611cadf7a02edf501cdbf54881f26368adabc8d98c73",
       "weak_comdat_duplicate_symbols": 649
     }
   },
   "build": {
     "build_dir": "build/package-macos",
     "cmake": "cmake version 4.1.1",
-    "compiler": "clang version 21.0.0 (clang-2100.4.1.1)",
+    "compiler": "clang version 21.0.0 (clang-2100.5.3.3)",
     "compiler_target": "arm64-apple-darwin27.2.0",
     "configuration": "Release",
     "generator": "Unix Makefiles",
@@ -90,25 +90,25 @@
     ],
     "layout": "dist/macos",
     "name": "ork-static-sdk",
-    "sdk_id": "ork-static-sdk-0.2.4-darwin-arm64",
-    "version": "0.2.4"
+    "sdk_id": "ork-static-sdk-0.2.5-darwin-arm64",
+    "version": "0.2.5"
   },
   "payload": {
     "files": [
       {
         "bytes": 5250,
         "path": "README.md",
-        "sha256": "5bf880022b58ed9debc20fac65e954ed44fe09dadf9464e5050b340793c9cb9e"
+        "sha256": "118271528aa2af623cdbfc85793715adc2c20f9c0ff2e4450d0926a297ef8dda"
       },
       {
         "bytes": 14101,
         "path": "THIRD-PARTY-NOTICES.md",
-        "sha256": "31f2ab21bc3310e721080d2bc73952d8af495b5f5ccd4cc23c985d91cddbe938"
+        "sha256": "4552f3f93073fc0a736bd60cbc68f228efd751e2374683ad49dc1d3bc4f21c14"
       },
       {
-        "bytes": 24465,
+        "bytes": 25280,
         "path": "include/ork/sdk/c/ork_abi.h",
-        "sha256": "89f93c5b2c2745442a59f4274d081ac0e90c2a482f831ed298a074ab023d3671"
+        "sha256": "3913bd0b5107f57b6f8946b0e72492692d36051d1173d2c72bbf03e479c189d8"
       },
       {
         "bytes": 20363,
@@ -121,9 +121,9 @@
         "sha256": "70ee39745f0338a6d8c45a9f1cdc34769eb03e2418a21c8b9266ff7c37501424"
       },
       {
-        "bytes": 9584048,
+        "bytes": 9584144,
         "path": "lib/libork_static.a",
-        "sha256": "67d361557a3199d30e13b888c4398cef2c965a3c7df969ab76b85019280b8783"
+        "sha256": "792637f9275fc16ade23611cadf7a02edf501cdbf54881f26368adabc8d98c73"
       }
     ],
     "self_excluded": "manifest.json, SHA256SUMS.txt"
@@ -144,14 +144,14 @@
     "tls_version": "3.6.3"
   },
   "source": {
-    "commit_time": "2026-11-30T19:01:45+08:00",
-    "generated_at": "2026-11-30T11:01:45Z",
+    "commit_time": "2026-12-23T01:51:05+08:00",
+    "generated_at": "2026-12-22T17:51:05Z",
     "git_branch": "feat/ork-0.2.4-config-mapping",
     "git_dirty": true,
-    "git_dirty_entries": 6,
-    "git_sha": "a1b9f03f836cbc47f5af7a5b176750315e057c51",
-    "git_sha_short": "a1b9f03f",
-    "stash_entries_untouched": 1
+    "git_dirty_entries": 2,
+    "git_sha": "263877ab57fbffc80817a67595f54e0223b72b16",
+    "git_sha_short": "263877ab",
+    "stash_entries_untouched": 2
   },
   "symbol_localization": {
     "common_symbols_defined": 3,
@@ -174,7 +174,7 @@
   },
   "verification": {
     "abi_parity": "pass",
-    "blackbox_abi_version": "2",
+    "blackbox_abi_version": "3",
     "blackbox_bad_struct_size_rejected": "yes",
     "blackbox_caps_plaintext": "off",
     "blackbox_caps_tls": "on",
@@ -187,7 +187,7 @@
     "blackbox_host_state_expected": "fail_closed",
     "blackbox_host_tls_nocert": "fail_closed",
     "blackbox_host_v1": "fail_closed",
-    "blackbox_summary": "abi_version=2 caps_tls=on caps_plaintext=off host=fail_closed host_v1=fail_closed host_tls_nocert=fail_closed host_pad_nonzero=fail_closed client_tls=created client_tls_explicit=created client_plaintext=rejected bad_struct_size_rejected=yes result=PASS",
+    "blackbox_summary": "abi_version=3 caps_tls=on caps_plaintext=off host=fail_closed host_v1=fail_closed host_tls_nocert=fail_closed host_pad_nonzero=fail_closed client_tls=created client_tls_explicit=created client_plaintext=rejected bad_struct_size_rejected=yes result=PASS",
     "contract_check": "pass",
     "dist_readback": "pass",
     "force_load": "pass",
