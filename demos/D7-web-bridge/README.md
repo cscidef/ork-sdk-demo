@@ -11,7 +11,7 @@
 ## ② 运行
 ```bash
 cd ork-sdk-demo/demos/D7-web-bridge
-../../python/.venv/bin/pip install aiohttp     # 一次性
+../../python/.venv/bin/pip install -r ../../python/requirements.txt   # 一次性（含 aiohttp）
 ./run.sh                                        # 默认 http://0.0.0.0:8087
 ```
 浏览器打开 `http://<macmini IP>:8087/`。环境变量：`ORK_HOST` `ORK_PORT` `ORK_TLS` `ORK_CA_FILE` `ORK_SERVER_NAME` `ORK_BRIDGE_SESSIONS` `ORK_BRIDGE_PING_HZ` `BRIDGE_PORT`。

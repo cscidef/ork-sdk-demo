@@ -12,3 +12,6 @@ pytest>=8.0
 # - PyYAML:   stress worker / 编排脚本读取 stress_config.yaml
 protobuf>=4.25.0
 PyYAML>=6.0
+
+# D7 网页演示桥（demos/D7-web-bridge/bridge.py）的 WebSocket/HTTP 服务
+aiohttp>=3.9

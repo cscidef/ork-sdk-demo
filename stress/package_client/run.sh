@@ -4,7 +4,12 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+# ─── TLS 客户端参数（OrkClientSession 靠这三个环境变量开 TLS，缺了就是裸连 TLS 端口被拒）───
+export ORK_TLS=1
+export ORK_CA_FILE="${ORK_CA_FILE:-$REPO_ROOT/server-tls-test/certs/ca.crt}"
+export ORK_SERVER_NAME="${ORK_SERVER_NAME:-ork-test.local}"
 
 # ─── 常量 ────────────────────────────────────────────────────────────────────
 STRESS_DIR="$REPO_ROOT/stress"
@@ -36,9 +41,11 @@ _cfg_node_val() {
 if [[ -f "$STRESS_CONFIG" ]]; then
   _DEF_SERVER_HOST=$(_cfg_val "$STRESS_CONFIG" "server" "host")
   _DEF_SERVER_PORT=$(_cfg_val "$STRESS_CONFIG" "server" "port")
+  _DEF_DURATION=$(_cfg_val "$STRESS_CONFIG" "run" "duration_hours")
 fi
 _DEF_SERVER_HOST=${_DEF_SERVER_HOST:-127.0.0.1}
 _DEF_SERVER_PORT=${_DEF_SERVER_PORT:-37564}
+_DEF_DURATION=${_DEF_DURATION:-24}
 
 # ─── 默认参数 ────────────────────────────────────────────────────────────────
 SERVER_HOST=""
@@ -46,7 +53,7 @@ SERVER_PORT=""
 NODE_NAME=""
 WORKERS=""
 CLIENTS_PER_WORKER=""
-DURATION_HOURS=24
+DURATION_HOURS="$_DEF_DURATION"
 QUICK=false
 
 # ─── 参数解析 ────────────────────────────────────────────────────────────────

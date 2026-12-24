@@ -256,6 +256,7 @@ int main(int argc, char** argv)
 
     /* ADR-0002（v2）：bootstrap 安全必须显式选。留 0 = 默认 TLS，
      * 无证书就 fail closed —— 旧版「不设也能跑明文」的行为已被移除。
+     * 更新服务器错误的 path 问题，目前修复使用路径
      * reserved_v1_pad 必须为 0（复合字面量已零初始化，这里显式钉一遍）。 */
     cfg.reserved_v1_pad         = 0;
     cfg.bootstrap_security_mode = ork_demo_bootstrap_mode();
