@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import os
 import socket
+import ssl
 import struct
 import threading
 import time
@@ -164,12 +165,20 @@ class OrkClientSession:
         *,
         connect_timeout: float = 5.0,
         ack_timeout: float = 10.0,
+        tls: bool | None = None,
+        ca_file: str | None = None,
+        server_name: str | None = None,
     ):
         self.host = host
         self.port = port
         self.client_name = client_name
         self.connect_timeout = connect_timeout
         self.ack_timeout = ack_timeout
+        # TLS 1.3 Bootstrap（与服务端 bootstrap_security: tls 配套；与 client/ 版本同约定）。
+        # ORK_TLS=1 开启，ORK_CA_FILE 私有 CA，ORK_SERVER_NAME 证书 SAN 身份（默认 = host）。
+        self.tls = (os.environ.get("ORK_TLS", "0") == "1") if tls is None else tls
+        self.ca_file = ca_file or os.environ.get("ORK_CA_FILE") or None
+        self.server_name = server_name or os.environ.get("ORK_SERVER_NAME") or host
 
         self.connection_id = 0
         self.session_token = 0
@@ -216,6 +225,16 @@ class OrkClientSession:
         """TCP 连接并接收 Bootstrap V2 帧（109B opaque，硬切单轨）。"""
         tcp_addr = (self.host, self.port)
         self._tcp_sock = socket.create_connection(tcp_addr, timeout=self.connect_timeout)
+        if self.tls:
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+            if self.ca_file:
+                ctx.load_verify_locations(cafile=self.ca_file)
+            else:
+                ctx.load_default_certs()
+            self._tcp_sock = ctx.wrap_socket(
+                self._tcp_sock, server_hostname=self.server_name
+            )
         self._tcp_sock.settimeout(self.connect_timeout)
 
         # 外层 4B 大端 length-prefix 必须严格 = 109（不含 prefix 自身）

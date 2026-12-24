@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import os
 import socket
+import ssl
 import struct
 import sys
 import threading
@@ -632,6 +633,9 @@ class OrkClientSession:
         connect_timeout: float = 5.0,
         join_timeout: float = 20.0,
         impairment: "ImpairmentEngine | None" = None,
+        tls: bool | None = None,
+        ca_file: str | None = None,
+        server_name: str | None = None,
     ):
         self.host = host
         self.port = port
@@ -640,6 +644,12 @@ class OrkClientSession:
         self.join_timeout = join_timeout
         # Phase 6.2: 可选的应用层损伤引擎；None = 透传（默认，不影响既有测试）
         self._impairment = impairment
+        # TLS 1.3 Bootstrap（与服务端 bootstrap_security: tls 配套）。
+        # 未显式传参时读环境变量：ORK_TLS=1 开启，ORK_CA_FILE 私有 CA，ORK_SERVER_NAME
+        # 证书 SAN 里的身份（默认 = host）。全部未设置则行为与之前完全一致（明文）。
+        self.tls = (os.environ.get("ORK_TLS", "0") == "1") if tls is None else tls
+        self.ca_file = ca_file or os.environ.get("ORK_CA_FILE") or None
+        self.server_name = server_name or os.environ.get("ORK_SERVER_NAME") or host
 
         self.connection_id = 0
         self.session_token = 0
@@ -695,6 +705,17 @@ class OrkClientSession:
         """步骤 1：TCP 连接并接收 Bootstrap V2 帧（109B opaque，硬切单轨）。"""
         tcp_addr = (self.host, self.port)
         self._tcp_sock = socket.create_connection(tcp_addr, timeout=self.connect_timeout)
+        if self.tls:
+            # Bootstrap V2 over TLS 1.3（服务端认证，fail closed：无明文回退）。
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+            if self.ca_file:
+                ctx.load_verify_locations(cafile=self.ca_file)
+            else:
+                ctx.load_default_certs()
+            self._tcp_sock = ctx.wrap_socket(
+                self._tcp_sock, server_hostname=self.server_name
+            )
         self._tcp_sock.settimeout(self.connect_timeout)
 
         # Bootstrap V2 硬切：外层 4B 大端 length-prefix 必须严格 = 109
