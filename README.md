@@ -220,6 +220,11 @@ ork-sdk-demo/
 │   ├── tests/                   test_c_abi_host / test_c_abi_client / test_c_roundtrip
 │   └── README.md
 │
+├── demos/                     D1–D7 interface demo index (README + D4 Unity / D7 web bridge)
+├── stress/                    load-test toolkit (server/client packages + coordinator)
+├── unity/                     UPM com.fai-link.ork 0.3.5 (Tls) + 0.3.5-debug.1 tarballs
+├── csharp/  go/               placeholder roadmaps only — no published bindings yet
+│
 └── scripts/
     ├── run_all_tests.sh         unified pipeline: Python + C++ (what `make test` runs)
     └── pack_server.sh           repack embed_minimal from a harmonia_ork build tree
@@ -261,8 +266,10 @@ same process on an ephemeral port, so they need no external server and exit with
 
 ### C# (Unity)
 
-The Unity C# runtime is not in this repository. It ships with the Ork main repo as
-`harmonia_ork/unity/com.fai-link.ork/` (UPM `com.fai-link.ork` v0.3.0).
+The Unity C# runtime source lives in the Ork main repo as
+`harmonia_ork/unity/com.fai-link.ork/` (UPM `com.fai-link.ork` **0.3.5**, C ABI 3).
+This repository mirrors the packaged tarballs under [`unity/`](unity/):
+`0.3.5` formal (`Tls`) and `0.3.5-debug.1` (`PlaintextDev`).
 
 ---
 

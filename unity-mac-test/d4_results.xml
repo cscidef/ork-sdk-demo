@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-27 08:57:11Z" end-time="2026-11-27 08:57:14Z" duration="2.8493431">
+  <test-suite type="TestSuite" id="1010" name="UnityOrkTestMac" fullname="UnityOrkTestMac" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-27 08:57:11Z" end-time="2026-11-27 08:57:14Z" duration="2.849343" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties />
+    <test-suite type="Assembly" id="1014" name="Assembly-CSharp-Editor.dll" fullname="/Users/jonathan/hadoWorld/HADO-PROJ/ork-sdk-demo/unity-mac-test/UnityOrkTestMac/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-27 08:57:11Z" end-time="2026-11-27 08:57:14Z" duration="2.842849" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="75832" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+      </properties>
+      <test-suite type="TestSuite" id="1015" name="OrkWeekend" fullname="OrkWeekend" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-27 08:57:11Z" end-time="2026-11-27 08:57:14Z" duration="2.842605" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1016" name="Tests" fullname="OrkWeekend.Tests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-27 08:57:11Z" end-time="2026-11-27 08:57:14Z" duration="2.842510" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1011" name="OrkD4ClientTest" fullname="OrkWeekend.Tests.OrkD4ClientTest" classname="OrkWeekend.Tests.OrkD4ClientTest" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-27 08:57:11Z" end-time="2026-11-27 08:57:14Z" duration="2.842058" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1012" name="D4a_TlsConnect_ReliableEcho_Disconnect_Reconnect" fullname="OrkWeekend.Tests.OrkD4ClientTest.D4a_TlsConnect_ReliableEcho_Disconnect_Reconnect" methodname="D4a_TlsConnect_ReliableEcho_Disconnect_Reconnect" classname="OrkWeekend.Tests.OrkD4ClientTest" runstate="Runnable" seed="759695238" result="Passed" start-time="2026-11-27 08:57:11Z" end-time="2026-11-27 08:57:11Z" duration="0.560589" asserts="0">
+              <properties />
+              <output><![CDATA[[D4] OnConnected id=39
+[D4] OnPayload ch=Reliable len=25
+[D4] OnDisconnected Kicked
+[D4] OnConnected id=40
+[D4] OnPayload ch=Reliable len=25
+[D4] OnDisconnected Kicked
+[D4a] PASS: tls connect + reliable echo + reconnect
+]]></output>
+            </test-case>
+            <test-case id="1013" name="D4b_UnreliableEcho_ObserveSessionDrop" fullname="OrkWeekend.Tests.OrkD4ClientTest.D4b_UnreliableEcho_ObserveSessionDrop" methodname="D4b_UnreliableEcho_ObserveSessionDrop" classname="OrkWeekend.Tests.OrkD4ClientTest" runstate="Runnable" seed="1324157539" result="Passed" start-time="2026-11-27 08:57:11Z" end-time="2026-11-27 08:57:14Z" duration="2.276368" asserts="0">
+              <properties />
+              <output><![CDATA[[D4] OnConnected id=41
+[D4] OnPayload ch=Unreliable len=25
+[D4b] unreliable echo received
+[D4b] session after unreliable echo: still connected
+[D4] OnDisconnected Kicked
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

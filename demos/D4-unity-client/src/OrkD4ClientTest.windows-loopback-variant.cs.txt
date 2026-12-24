@@ -1,0 +1,105 @@
+using System;
+using System.Text;
+using System.Threading;
+using NUnit.Framework;
+using UnityEngine;
+using FaiLink.Ork;
+
+namespace OrkWeekend.Tests
+{
+    /// <summary>
+    /// D4：Unity C# Client Runtime (OrkClientSession) → mac TLS Host
+    /// 流程：Connect(TLS 1.3) → Bootstrap → UDP Handshake → KCP
+    ///       → Reliable 回显 → Unreliable 回显 → Disconnect → 重连一次
+    /// 无人值守：EditMode 测试，DispatchToMainThread=false，在测试线程同步 pump。
+    /// </summary>
+    public class OrkD4ClientTest
+    {
+        private const string Host = "192.168.12.167";
+        private const ushort Port = 37564;                       // embed_minimal: TCP/UDP 同端口
+        private const string ServerName = "ork-test.local";       // 证书 SAN 的 DNS 名（不是连接地址）
+        private const string CaFile = "C:/Users/gorde/ork/certs/ca.crt";
+
+        private static OrkClientSession MakeClient(State s)
+        {
+            var config = OrkClientConfig.Default();
+            config.host = OrkClientConfig.AllocHost(Host);
+            config.tcp_port = Port;
+            config.udp_port = Port;
+            config.connect_timeout_ms = 8000;
+            config.tls_expected_server_name = ServerName;
+            config.tls_ca_file = CaFile;
+            config.tls_use_system_trust_store = -1;              // 只信任私有 CA
+            var c = new OrkClientSession(config);
+            OrkClientConfig.FreeHost(config.host);
+            c.DispatchToMainThread = false;                       // 同步派发，便于测试线程 pump
+            c.OnConnected    += id => { s.Connected = true; s.ConnId = id; Debug.Log("[D4] OnConnected id=" + id); };
+            c.OnDisconnected += reason => { s.Disconnected = true; s.Reason = reason.ToString(); Debug.Log("[D4] OnDisconnected " + reason); };
+            c.OnPayload      += (id, data, ch) => { s.Echoes.Enqueue(Encoding.UTF8.GetString(data)); Debug.Log("[D4] OnPayload ch=" + ch + " len=" + data.Length); };
+            return c;
+        }
+
+        private sealed class State
+        {
+            public volatile bool Connected, Disconnected;
+            public uint ConnId;
+            public string Reason = "";
+            public readonly System.Collections.Concurrent.ConcurrentQueue<string> Echoes = new();
+        }
+
+        private static bool PumpUntil(OrkClientSession c, Func<bool> cond, int timeoutMs)
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < timeoutMs)
+            {
+                c.PumpOnce();
+                if (cond()) return true;
+                Thread.Sleep(10);
+            }
+            return false;
+        }
+
+        [Test]
+        public void D4_TlsConnect_EchoBothChannels_Reconnect()
+        {
+            var s = new State();
+            using (var c = MakeClient(s))
+            {
+                // 1) 连接（TLS + Bootstrap + UDP Handshake + KCP）
+                c.Connect();
+                Assert.IsTrue(PumpUntil(c, () => s.Connected || s.Disconnected, 10000), "connect timeout");
+                Assert.IsTrue(s.Connected, "connect failed, disconnect reason: " + s.Reason);
+                Assert.Greater(c.ConnectionId, 0u, "connection_id should be assigned by Bootstrap");
+                Assert.AreEqual(OrkClientState.Connected, c.State);
+
+                // 2) Reliable 回显
+                c.Send(Encoding.UTF8.GetBytes("ORK-D4-RELIABLE"), OrkChannel.Reliable);
+                Assert.IsTrue(PumpUntil(c, () => !s.Echoes.IsEmpty, 5000), "reliable echo timeout");
+                Assert.AreEqual("ORK-D4-RELIABLE", Dequeue(s));
+
+                // 3) Unreliable 回显
+                c.Send(Encoding.UTF8.GetBytes("ORK-D4-UNRELIABLE"), OrkChannel.Unreliable);
+                Assert.IsTrue(PumpUntil(c, () => !s.Echoes.IsEmpty, 5000), "unreliable echo timeout");
+                Assert.AreEqual("ORK-D4-UNRELIABLE", Dequeue(s));
+
+                // 4) 断开
+                c.Disconnect();
+                Assert.IsTrue(PumpUntil(c, () => s.Disconnected, 5000), "disconnect not observed");
+                Assert.AreEqual(OrkClientState.Disconnected, c.State);
+
+                // 5) 重连一次（D4 验收点）
+                s.Connected = false; s.Disconnected = false;
+                c.Connect();
+                Assert.IsTrue(PumpUntil(c, () => s.Connected || s.Disconnected, 10000), "reconnect timeout");
+                Assert.IsTrue(s.Connected, "reconnect failed: " + s.Reason);
+                c.Send(Encoding.UTF8.GetBytes("ORK-D4-RECONNECT"), OrkChannel.Reliable);
+                Assert.IsTrue(PumpUntil(c, () => !s.Echoes.IsEmpty, 5000), "echo after reconnect timeout");
+                Assert.AreEqual("ORK-D4-RECONNECT", Dequeue(s));
+                c.Disconnect();
+            }
+            Debug.Log("[D4] PASS: tls connect + reliable/unreliable echo + reconnect");
+        }
+
+        private static string Dequeue(State s) { s.Echoes.TryDequeue(out var v); return v; }
+    }
+}

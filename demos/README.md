@@ -7,7 +7,7 @@
 |---|---|---|---|---|---|
 | D1 | C++ 服务端 SDK `SessionFramework` | `embed_minimal`（`server/`）以 `bootstrap_security: tls` 起 Host | mac | ✅ TLS 1.3 on 0.0.0.0:37564，跨机 Bootstrap 成功 | `server-tls-test/logs/ork.log` |
 | D2 | Python 客户端（`python/lib/`，TLS 补丁） | `pytest tests/`（56 项）对远端 TLS Host | macmini | ✅ 56/56，5.1s，跨机 | 本页 §D2 |
-| D3 | C ABI（Host 13 + Client 9） | `scripts/check_abi_parity.py` + `c_abi_smoke` | mac | ✅ 22 函数/6 结构体对齐；smoke PASS（ABI v2） | 终端输出 |
+| D3 | C ABI（Host 13 + Client 9） | `test_c_abi_host` / `test_c_abi_client`（本仓 `cpp/tests/`）；C#↔C 对齐闸门在主仓 `harmonia_ork/scripts/check_abi_parity.py` | mac | ✅ 22 函数对齐；smoke 55/55 + 52/52 PASS（**ABI 3**，0.2.5 库，2026-12-24 复跑） | `cpp/build-abi3/bin/` 终端输出 |
 | D4 | Unity C# Client Runtime | EditMode 测试：TLS 连接 → 双路回显 → 重连 | **mac**（Windows 插件缺 TLS） | ✅ 2 passed（mac Unity 2021.3.45 batchmode）；❌ Windows fail-closed | [D4-unity-client/](D4-unity-client/README.md) |
 | D5 | Unity C# Host Runtime `OrkSession` + EchoServer Sample | Editor 内起 Host 回显 Python 客户端 | mac（Windows 插件不可用） | ⏳ 插件已构建（TLS），待走查会现场演示 | `harmonia_ork/unity/.../Samples~/EchoServer` |
 | D6 | C++ 客户端 SDK `OrkClient` | `client_echo_test`（进程内） | mac | ✅ connect/reliable/unreliable/disconnect 全过 | 终端输出 |
