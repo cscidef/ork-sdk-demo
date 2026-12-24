@@ -41,6 +41,28 @@ server/server.log
 server/logs/
 server/config/.validation.bak
 
+# TLS 测试运行时（本地自签证书/私钥/日志，绝不入库）
+server-tls-test/certs/
+server-tls-test/logs/
+server-tls-test/*.log
+server-tls-test/config/.validation.bak
+server-tls-test/.server.pid
+*.key
+*.pem
+!certs/*.pub.pem
+
+# Unity 测试工程缓存（Library/Logs 可由编辑器重新生成）
+unity-mac-test/**/Library/
+unity-mac-test/**/Logs/
+unity-mac-test/**/Temp/
+unity-mac-test/**/UserSettings/
+unity-mac-test/**/obj/
+unity-mac-test/**/*.csproj
+unity-mac-test/**/*.sln
+
+# 通用日志
+*.log
+
 # Test output
 .pytest_cache/
 htmlcov/
